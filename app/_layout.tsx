@@ -1,24 +1,28 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { Stack } from 'expo-router';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
 import { StatusBar } from 'expo-status-bar';
-import 'react-native-reanimated';
-
-import { useColorScheme } from '@/hooks/use-color-scheme';
-
-export const unstable_settings = {
-  anchor: '(tabs)',
-};
+import { NotificationProvider } from '@/contexts/NotificationContext';
+import AppNavigator from "@/navigation/AppNavigator";
+import * as NavigationBar from 'expo-navigation-bar';
+import { Platform } from 'react-native';
+import { useEffect } from 'react';
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-
-  return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-      </Stack>
-      <StatusBar style="auto" />
-    </ThemeProvider>
-  );
+    useEffect(() => {
+        if (Platform.OS === 'android') {
+            NavigationBar.setBackgroundColorAsync('#2c3e50');
+            NavigationBar.setButtonStyleAsync('light');
+        }
+    }, []);
+    return (
+        <SafeAreaProvider>
+            <NotificationProvider>
+            <StatusBar
+                style="light" //
+                backgroundColor="transparent"
+                translucent={true}
+            />
+            <AppNavigator/>
+            </NotificationProvider>
+        </SafeAreaProvider>
+    );
 }
