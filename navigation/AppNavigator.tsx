@@ -5,37 +5,28 @@ import MainMenuScreen from '../app/MainMenuScreen';
 import StatusMenuScreen from '../app/StatusMenuScreen';
 import Login from '@/app/src/Login';
 import Register from '@/app/src/Register';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/config/firebase';
+import { ActivityIndicator, View } from 'react-native';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
 
 const useAuth = () => {
-    const [isAuthenticated, setIsAuthenticated] = useState(false);
+    const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
     useEffect(() => {
         // Simular verificación de autenticación
-        const checkAuth = async () => {
-            await new Promise(resolve => setTimeout(resolve, 1000));
-            // Falta meter login
-            setIsAuthenticated(false);
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            setUser(user);
             setIsLoading(false);
-        };
+        });
 
-        checkAuth();
-
+        return unsubscribe; // Cleanup al desmontar
     }, []);
 
-    const loginSuccess = () => {
-        setIsAuthenticated(true);
-    }
-
-    const registerSuccess = () => {
-        // Queda pendiente hacer la lógica de gestión de registro
-        console.log("Registro Exitoso.")
-    }
-
-    return { isAuthenticated, isLoading, loginSuccess, registerSuccess };
+    return {user, isLoading};
 };
 
 const TabNavigator = () => {
@@ -52,38 +43,34 @@ const TabNavigator = () => {
     );
 };
 
-const AuthNavigator = ({onLoginSuccess, onRegisterSuccess}: {onLoginSuccess: () => void; onRegisterSuccess: () => void}) => {
+const AuthNavigator = () => {
     return (
         <Stack.Navigator
             screenOptions={{
                 headerShown: false,
             }}
         >
-            <Stack.Screen name="Login">
-                {(props) => <Login {...props} onLoginSuccess={onLoginSuccess} />}
-            </Stack.Screen>
-            <Stack.Screen name="Register">
-                {(props) => <Register {...props} onRegisterSuccess={onRegisterSuccess}/>}
-            </Stack.Screen>
+            <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="Register" component={Register}/>
         </Stack.Navigator>
     );
 };
 
+const LoadingScreen = () => (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#3498db" />
+    </View>
+);
+
 const AppNavigator: React.FC = () => {
-    const { isAuthenticated, isLoading, loginSuccess, registerSuccess } = useAuth();
+    const { user, isLoading } = useAuth();
 
     // Mostrar loading mientras verifica autenticación
     if (isLoading) {
-        return null; // Aqui meter un componete de login cuando se haga
+        return <LoadingScreen />;
     }
 
-    return isAuthenticated ?
-        (<TabNavigator />) :
-        (<AuthNavigator
-            onLoginSuccess={loginSuccess}
-            onRegisterSuccess={registerSuccess}
-        />
-        );
+    return user ? <TabNavigator /> : <AuthNavigator />;
 };
 
 export default AppNavigator;

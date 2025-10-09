@@ -2,7 +2,7 @@
   "expo": {
     "name": "MCU-ARDUINO",
     "slug": "MCU-ARDUINO",
-    "version": "1.0.0",
+    "version": "1.1.1",
     "orientation": "portrait",
     "icon": "./assets/ExampleImages/icon.png",
     "scheme": "mcuarduino",
@@ -18,7 +18,8 @@
         "backgroundImage": "./assets/ExampleImages/android-icon-background.png",
         "monochromeImage": "./assets/ExampleImages/android-icon-monochrome.png"
       },
-      "edgeToEdgeEnabled": true
+      "edgeToEdgeEnabled": true,
+      "package": "com.mcu.vehiclectrl"
     },
     "web": {
       "output": "static",

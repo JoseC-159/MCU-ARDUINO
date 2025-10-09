@@ -7,6 +7,7 @@ import {
     Platform,
     ScrollView, TextInput, TouchableOpacity, ActivityIndicator,
 } from 'react-native';
+import { useAuth} from "@/hooks/useAuth";
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { styles } from './styles';
@@ -18,12 +19,9 @@ type AuthStackParamList = {
 
 type RegisterScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Register'>;
 
-interface RegisterProps {
-    onRegisterSuccess?: () => void;
-}
-
-const Register: React.FC<RegisterProps> = ({ onRegisterSuccess }) => {
+const Register: React.FC = () => {
     const navigation = useNavigation<RegisterScreenNavigationProp>();
+    const { register, loading } = useAuth();
 
     const [formData, setFormData] = useState({
         name: '',
@@ -31,7 +29,6 @@ const Register: React.FC<RegisterProps> = ({ onRegisterSuccess }) => {
         password: '',
         confirmPassword: '',
     });
-    const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({
         name: '',
         email: '',
@@ -76,32 +73,18 @@ const Register: React.FC<RegisterProps> = ({ onRegisterSuccess }) => {
     const handleRegister = async () => {
         if (!validateForm()) return;
 
-        setLoading(true);
-
         try {
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            console.log('Register successful:', formData);
-
-            if (onRegisterSuccess) {
-                onRegisterSuccess();
-            }
+            await register(formData.name, formData.email, formData.password);
 
             Alert.alert(
                 '¡Registro exitoso!',
                 'Tu cuenta ha sido creada correctamente.',
-                [
-                    {
-                        text: 'OK',
-                        onPress: () => navigation.navigate('Login'),
-                    },
-                ]
+                [{ text: 'OK', onPress: () => navigation.navigate('Login' as never) }]
             );
 
         } catch (error) {
-            Alert.alert('Error', 'No se pudo crear la cuenta. Inténtalo de nuevo.');
-        } finally {
-            setLoading(false);
+            // El error ya está manejado en el hook
+            console.error('Registration failed:', error);
         }
     };
 

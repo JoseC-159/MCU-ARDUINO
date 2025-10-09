@@ -1,7 +1,7 @@
-# Learn more https://docs.github.com/en/get-started/getting-started-with-git/ignoring-files
 
 # dependencies
 node_modules/
+scripts/
 
 # Expo
 .expo/
@@ -29,15 +29,57 @@ yarn-error.*
 # macOS
 .DS_Store
 *.pem
+Thumbs.db
 
-# local env files
-.env*.local
+# Archivos de entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
 
 # typescript
 *.tsbuildinfo
 
 app-example
 
-# generated native folders
-/ios
-/android
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.keystore
+
+# iOS
+ios/build/
+Pods/
+*.ipa
+*.xcarchive
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Cache
+.cache/
+.eslintcache
+
+# Archivos temporales
+tmp/
+temp/
+
+# Archivos específicos de configuración personal
+app.json.local
+metro.config.local.js
+
+# Archivos de backup
+*.backup
+*.bak
+
+# Archivos de usuario específicos del sistema
+*.user
+*.suo

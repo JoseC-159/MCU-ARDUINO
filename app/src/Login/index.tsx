@@ -10,9 +10,11 @@ import {
     ScrollView,
     ActivityIndicator,
 } from 'react-native';
+import { useAuth } from '@/hooks/useAuth';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { styles } from './styles';
+
 
 // Definir tipos para la navegación de autenticación
 type AuthStackParamList = {
@@ -22,19 +24,14 @@ type AuthStackParamList = {
 
 type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'>;
 
-// Props para recibir la función de autenticación
-interface LoginProps {
-    onLoginSuccess?: () => void;
-}
-
-const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
+const Login: React.FC = () => {
     const navigation = useNavigation<LoginScreenNavigationProp>();
+    const { login, loading} = useAuth();
 
     const [formData, setFormData] = useState({
         email: '',
         password: '',
     });
-    const [loading, setLoading] = useState(false);
     const [errors, setErrors] = useState({
         email: '',
         password: '',
@@ -64,25 +61,12 @@ const Login: React.FC<LoginProps> = ({ onLoginSuccess }) => {
 
     const handleLogin = async () => {
         if (!validateForm()) return;
-
-        setLoading(true);
-
         try {
-            // Simulamos una petición de login
-            await new Promise(resolve => setTimeout(resolve, 1500));
-
-            // Aquí iría la lógica real de autenticación con Firebase
-            console.log('Login successful:', formData);
-
-            // Llamar a la función de éxito (si se proporciona)
-            if (onLoginSuccess) {
-                onLoginSuccess();
-            }
+            await login(formData.email, formData.password);
 
         } catch (error) {
-            Alert.alert('Error', 'No se pudo iniciar sesión. Verifica tus credenciales.');
-        } finally {
-            setLoading(false);
+            // El error ya está manejado en el hook
+            console.error('Login failed:', error);
         }
     };
 
