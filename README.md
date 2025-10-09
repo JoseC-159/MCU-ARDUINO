@@ -108,4 +108,3 @@ MCU-ARDUINO/
 - Plataforma objetivo: Android e iOS
 - Backend: Actualmente usando datos mock, integración con Firebase en progreso
 - Arduino: Compatible con módulos Bluetooth BLE y WiFi
-- When you're ready, run:
