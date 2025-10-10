@@ -6,3 +6,5 @@ export const styles = StyleSheet.create({
         backgroundColor: '#f8f9fa',
     }
 });
+
+export default styles;

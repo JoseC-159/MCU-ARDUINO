@@ -83,7 +83,6 @@ const Register: React.FC = () => {
             );
 
         } catch (error) {
-            // El error ya está manejado en el hook
             console.error('Registration failed:', error);
         }
     };

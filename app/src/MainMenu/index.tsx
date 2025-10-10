@@ -2,100 +2,110 @@ import React, { useState } from 'react';
 import { View, ScrollView, Text, Alert } from 'react-native';
 import { styles } from './styles';
 import ControlButton from '@/components/arduino/Controlbutton';
-import { useBluetooth } from '@/hooks/useBluetooth';
+import { useConnectionManager } from '@/hooks/useConnectionManager';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import ConnectionMethodModal from '@/components/Connection/ConnectionMethodModal';
+import BluetoothConnection from '@/components/Connection/BluetoothConnection';
+import WifiConnection from '@/components/Connection/WifiConnection';
+
+
 
 const MainMenu: React.FC = () => {
     const insets = useSafeAreaInsets();
-    const [currentScreen] = useState('MainMenu');
     const [radioOn, setRadioOn] = useState(false);
     const [lightsOn, setLightsOn] = useState(false);
     const [acOn, setAcOn] = useState(false);
 
-    const { connectedDevice, sendCommand } = useBluetooth();
+    const {
+        connectedDevice,
+        sendCommand,
+        isConnected,
+        connectionType,
+        selectedMethod,
+        showMethodModal,
+        openConnectionModal,
+        closeConnectionModal,
+        selectConnectionMethod,
+        handleConnected,
+    } = useConnectionManager();
 
-    const handleRadioToggle = async () => {
-        if (!connectedDevice) {
+    const handleCommand = async (command: string, successMessage: string) => {
+        if (!isConnected) {
             Alert.alert('Error', 'No hay dispositivo conectado');
             return;
         }
 
         try {
-            const command = radioOn ? 'RADIO_OFF' : 'RADIO_ON';
-            await sendCommand(command);
-            setRadioOn(!radioOn);
-            Alert.alert('Éxito', `Radio ${radioOn ? 'apagada' : 'encendida'}`);
-        } catch (error) {
-            Alert.alert('Error', 'No se pudo controlar la radio:');
-        }
-    };
+            const result = await sendCommand(command);
+            Alert.alert('✅  Éxito', successMessage);
 
-    const handleLightsToggle = async () => {
-        if (!connectedDevice) {
-            Alert.alert('Error', 'No hay dispositivo conectado');
-            return;
-        }
+            // Actualizar estado local
+            switch (command) {
+                case 'RADIO_ON': setRadioOn(true); break;
+                case 'RADIO_OFF': setRadioOn(false); break;
+                case 'LIGHTS_ON': setLightsOn(true); break;
+                case 'LIGHTS_OFF': setLightsOn(false); break;
+                case 'AC_ON': setAcOn(true); break;
+                case 'AC_OFF': setAcOn(false); break;
+            }
 
-        try {
-            const command = lightsOn ? 'LIGHTS_OFF' : 'LIGHTS_ON';
-            await sendCommand(command);
-            setLightsOn(!lightsOn);
-        } catch (error) {
-            Alert.alert('Error', 'No se pudo controlar las luces');
-        }
-    };
-
-    const handleACToggle = async () => {
-        if (!connectedDevice) {
-            Alert.alert('Error', 'No hay dispositivo conectado');
-            return;
-        }
-
-        try {
-            const command = acOn ? 'AC_OFF' : 'AC_ON';
-            await sendCommand(command);
-            setAcOn(!acOn);
-        } catch (error) {
-            Alert.alert('Error', 'No se pudo controlar el A/C');
+            console.log('Respuesta del comando:', result);
+        } catch (error: any) {
+            Alert.alert('Error: ', error.message);
         }
     };
 
     return (
         <View style={[styles.container,
             {
-                paddingTop: insets.top,      // Respeta notch/status bar
-                paddingBottom: insets.bottom, // Respeta barra de navegación
-                paddingLeft: insets.left,     // Respeta bordes redondeados
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom,
+                paddingLeft: insets.left,
                 paddingRight: insets.right,
             }
         ]}>
             <ScrollView contentContainerStyle={styles.content}>
-                <Text style={styles.title}>Control Principal</Text>
-                <Text style={styles.subtitle}>
-                    {connectedDevice
-                        ? `Conectado a: ${connectedDevice.name}`
-                        : 'Dispositivo no conectado'}
-                </Text>
+                <View style={styles.header}>
+                    <Text style={styles.title}>Control Principal</Text>
+                    <Text style={styles.subtitle}>
+                        {connectedDevice
+                            ? `Conectado desde Bluetooth.`
+                            : 'Dispositivo desconectado'}
+                    </Text>
+                    <View style={styles.connectionSection}>
+                        <BluetoothConnection />
+                    </View>
+                </View>
+
 
                 <View style={styles.controlsGrid}>
                     <ControlButton
                         title={radioOn ? "Radio ON" : "Radio OFF"}
                         icon={require('@/assets/icons/Radio.png')}
-                        onPress={handleRadioToggle}
+                        onPress={() => handleCommand(
+                            radioOn ? 'RADIO_OFF' : 'RADIO_ON',
+                            radioOn ? 'Radio apagada' : 'Radio encendida'
+                        )}
                         isActive={radioOn}
                     />
 
                     <ControlButton
                         title={lightsOn ? "Luces ON" : "Luces OFF"}
                         icon={require('@/assets/icons/lights.png')}
-                        onPress={handleLightsToggle}
+                        onPress={() => handleCommand(
+                            lightsOn ? 'LIGHTS_OFF' : 'LIGHTS_ON',
+                            lightsOn ? 'Luces apagadas' : 'Luces encendidas'
+                        )}
                         isActive={lightsOn}
                     />
 
                     <ControlButton
                         title={acOn ? "A/C ON" : "A/C OFF"}
                         icon={require('@/assets/icons/ac.png')}
-                        onPress={handleACToggle}
+                        onPress={() => handleCommand(
+                            acOn ? 'AC_OFF' : 'AC_ON',
+                            acOn ? 'A/C apagado' : 'A/C encendido'
+                        )}
                         isActive={acOn}
                     />
 

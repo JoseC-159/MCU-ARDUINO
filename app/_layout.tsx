@@ -5,6 +5,7 @@ import AppNavigator from "@/navigation/AppNavigator";
 import * as NavigationBar from 'expo-navigation-bar';
 import { Platform } from 'react-native';
 import { useEffect } from 'react';
+import {BluetoothProvider} from "@/contexts/BluetoothContext";
 
 export default function RootLayout() {
     useEffect(() => {
@@ -15,14 +16,11 @@ export default function RootLayout() {
     }, []);
     return (
         <SafeAreaProvider>
-            <NotificationProvider>
-            <StatusBar
-                style="light" //
-                backgroundColor="transparent"
-                translucent={true}
-            />
-            <AppNavigator/>
-            </NotificationProvider>
+            <BluetoothProvider>
+                <NotificationProvider>
+                <AppNavigator/>
+                </NotificationProvider>
+            </BluetoothProvider>
         </SafeAreaProvider>
     );
 }

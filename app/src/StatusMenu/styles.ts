@@ -11,7 +11,7 @@ export const styles = StyleSheet.create({
     },
     header: {
         alignItems: 'center',
-        marginBottom: 24,
+        marginBottom: 45,
         padding: 16,
         backgroundColor: '#fff',
         borderRadius: 12,
@@ -62,6 +62,9 @@ export const styles = StyleSheet.create({
         color: '#7f8c8d',
         textAlign: 'center',
         lineHeight: 20,
+    },
+    connectionSection: {
+        marginBottom: 5,
     },
 });
 

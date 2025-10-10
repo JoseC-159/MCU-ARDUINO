@@ -1,0 +1,74 @@
+import { useState } from 'react';
+import { useBluetoothContext } from '@/contexts/BluetoothContext';
+import { useWifi } from '@/hooks/useWifi';
+
+export const useConnectionManager = () => {
+    const [selectedMethod, setSelectedMethod] = useState<'bluetooth' | 'wifi' | null>(null);
+    const [showMethodModal, setShowMethodModal] = useState(false);
+
+    const bluetooth = useBluetoothContext();
+    const wifi = useWifi();
+
+    const openConnectionModal = () => {
+        setShowMethodModal(true);
+    };
+
+    const closeConnectionModal = () => {
+        setShowMethodModal(false);
+        setSelectedMethod(null);
+    };
+
+    const selectConnectionMethod = (method: 'bluetooth' | 'wifi') => {
+        setSelectedMethod(method);
+        setShowMethodModal(false);
+    };
+
+    const handleConnected = () => {
+        setSelectedMethod(null);
+    };
+
+    // Determinar dispositivo conectado y estado
+    const connectedDevice = bluetooth.connectedDevice || wifi.connectedDevice;
+    const isConnected = !!connectedDevice;
+    const connectionType = bluetooth.connectedDevice ? 'bluetooth' :
+        wifi.connectedDevice ? 'wifi' : null;
+
+    const sendCommand = async (command: string, data?: any) => {
+        if (bluetooth.connectedDevice) {
+            return await bluetooth.sendCommand(command);
+        } else if (wifi.connectedDevice) {
+            return await wifi.sendCommand(command, data);
+        } else {
+            throw new Error('No hay dispositivo conectado');
+        }
+    };
+
+    const disconnect = async () => {
+        if (bluetooth.connectedDevice) {
+            await bluetooth.disconnectDevice();
+        } else if (wifi.connectedDevice) {
+            await wifi.disconnectDevice();
+        }
+    };
+
+    return {
+        // Estado
+        connectedDevice,
+        isConnected,
+        connectionType,
+        selectedMethod,
+        showMethodModal,
+
+        // Métodos
+        openConnectionModal,
+        closeConnectionModal,
+        selectConnectionMethod,
+        handleConnected,
+        sendCommand,
+        disconnect,
+
+        // Contextos individuales (para pasar a componentes específicos)
+        bluetooth,
+        wifi,
+    };
+};

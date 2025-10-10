@@ -3,8 +3,9 @@ import { View, ScrollView, Text, Alert } from 'react-native';
 import { styles } from './styles';
 import { useNotificationContext } from '@/contexts/NotificationContext';
 import MaintenanceProgressBar from '@/components/arduino/MaintenanceProgressBar';
-import { useBluetooth } from '@/hooks/useBluetooth';
+import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useBluetoothContext } from '@/contexts/BluetoothContext';
 
 // Interfaces para los datos de mantenimiento
 interface MaintenanceItem {
@@ -19,8 +20,6 @@ interface MaintenanceItem {
 
 const StatusMenu: React.FC = () => {
     const insets = useSafeAreaInsets();
-    const [currentScreen] = useState('StatusMenu');
-    const { connectedDevice } = useBluetooth();
     const [vehicleData, setVehicleData] = useState({
         totalKm: 12570,
         lastUpdate: new Date(),
@@ -29,6 +28,9 @@ const StatusMenu: React.FC = () => {
         notifications,
         addNotification
     } = useNotificationContext();
+    const {
+        connectedDevice,
+    } = useBluetoothContext();
 
     // Datos de mantenimiento (en una app real, estos vendrían de una API o base de datos)
     const [maintenanceItems, setMaintenanceItems] = useState<MaintenanceItem[]>([
@@ -170,18 +172,21 @@ const StatusMenu: React.FC = () => {
     return (
         <View style={[styles.container,
             {
-                paddingTop: insets.top,      // Respeta notch/status bar
-                paddingBottom: insets.bottom, // Respeta barra de navegación
-                paddingLeft: insets.left,     // Respeta bordes redondeados
+                paddingTop: insets.top,
+                paddingBottom: insets.bottom,
+                paddingLeft: insets.left,
                 paddingRight: insets.right,
             }
         ]}>
             <ScrollView contentContainerStyle={styles.content}>
                 <View style={styles.header}>
                     <Text style={styles.title}>Estado del Vehículo</Text>
+                    <View style={styles.connectionSection}>
+                    <BluetoothConnection/>
+                    </View>
                     <Text style={styles.subtitle}>
                         {connectedDevice
-                            ? `Conectado - ${vehicleData.totalKm} km`
+                            ? `Kilómetros registrados: ${vehicleData.totalKm} km`
                             : 'Dispositivo no conectado'}
                     </Text>
                     <Text style={styles.updateText}>
