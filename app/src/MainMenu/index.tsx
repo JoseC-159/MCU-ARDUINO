@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ConnectionMethodModal from '@/components/Connection/ConnectionMethodModal';
 import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import WifiConnection from '@/components/Connection/WifiConnection';
+import ConnectionStatus from '@/components/Connection/connectionStatus'
 
 
 
@@ -69,11 +70,16 @@ const MainMenu: React.FC = () => {
                     <Text style={styles.title}>Control Principal</Text>
                     <Text style={styles.subtitle}>
                         {connectedDevice
-                            ? `Conectado desde Bluetooth.`
+                            ? `Conectado desde ${connectionType}.`
                             : 'Dispositivo desconectado'}
                     </Text>
                     <View style={styles.connectionSection}>
-                        <BluetoothConnection />
+                        <ConnectionStatus
+                            isConnected={isConnected}
+                            connectionType={connectionType}
+                            deviceName={connectedDevice?.name}
+                            onConnectPress={openConnectionModal}
+                        />
                     </View>
                 </View>
 
@@ -128,6 +134,27 @@ const MainMenu: React.FC = () => {
                     />
                 </View>
             </ScrollView>
+
+            {/* Modal de Selección de Método */}
+            <ConnectionMethodModal
+                visible={showMethodModal}
+                onClose={closeConnectionModal}
+                onSelectMethod={selectConnectionMethod}
+            />
+
+            {/* Modal de Conexión Bluetooth */}
+            <BluetoothConnection
+                visible={selectedMethod === 'bluetooth'}
+                onClose={closeConnectionModal}
+                onConnected={handleConnected}
+            />
+
+            {/* Modal de Conexión WiFi */}
+            <WifiConnection
+                visible={selectedMethod === 'wifi'}
+                onClose={closeConnectionModal}
+                onConnected={handleConnected}
+            />
         </View>
     );
 };
