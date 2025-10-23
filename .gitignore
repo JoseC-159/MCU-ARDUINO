@@ -1,0 +1,85 @@
+
+# dependencies
+node_modules/
+scripts/
+
+# Expo
+.expo/
+dist/
+web-build/
+expo-env.d.ts
+
+# Native
+.kotlin/
+*.orig.*
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+
+# Metro
+.metro-health-check*
+
+# debug
+npm-debug.*
+yarn-debug.*
+yarn-error.*
+
+# macOS
+.DS_Store
+*.pem
+Thumbs.db
+
+# Archivos de entorno
+.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# typescript
+*.tsbuildinfo
+
+app-example
+
+# Android
+android/.gradle/
+android/app/build/
+android/build/
+*.apk
+*.aab
+*.keystore
+
+# iOS
+ios/build/
+Pods/
+*.ipa
+*.xcarchive
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Cache
+.cache/
+.eslintcache
+
+# Archivos temporales
+tmp/
+temp/
+
+# Archivos específicos de configuración personal
+app.json.local
+metro.config.local.js
+
+# Archivos de backup
+*.backup
+*.bak
+
+# Archivos de usuario específicos del sistema
+*.user
+*.suo

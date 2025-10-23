@@ -1,0 +1,76 @@
+import React, { useState, useEffect } from 'react';
+import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { createStackNavigator } from '@react-navigation/stack';
+import MainMenuScreen from '../app/MainMenuScreen';
+import StatusMenuScreen from '../app/StatusMenuScreen';
+import Login from '@/app/src/Login';
+import Register from '@/app/src/Register';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/config/firebase';
+import { ActivityIndicator, View } from 'react-native';
+
+const Tab = createBottomTabNavigator();
+const Stack = createStackNavigator();
+
+const useAuth = () => {
+    const [user, setUser] = useState<User | null>(null);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        // Simular verificación de autenticación
+        const unsubscribe = onAuthStateChanged(auth, (user) => {
+            setUser(user);
+            setIsLoading(false);
+        });
+
+        return unsubscribe; // Cleanup al desmontar
+    }, []);
+
+    return {user, isLoading};
+};
+
+const TabNavigator = () => {
+    return (
+            <Tab.Navigator
+                screenOptions={{
+                    headerShown: false,
+                    tabBarStyle: { display: 'none' },
+                }}
+            >
+                <Tab.Screen name="MainMenu" component={MainMenuScreen} />
+                <Tab.Screen name="StatusMenu" component={StatusMenuScreen} />
+            </Tab.Navigator>
+    );
+};
+
+const AuthNavigator = () => {
+    return (
+        <Stack.Navigator
+            screenOptions={{
+                headerShown: false,
+            }}
+        >
+            <Stack.Screen name="Login" component={Login} />
+            <Stack.Screen name="Register" component={Register}/>
+        </Stack.Navigator>
+    );
+};
+
+const LoadingScreen = () => (
+    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
+        <ActivityIndicator size="large" color="#3498db" />
+    </View>
+);
+
+const AppNavigator: React.FC = () => {
+    const { user, isLoading } = useAuth();
+
+    // Mostrar loading mientras verifica autenticación
+    if (isLoading) {
+        return <LoadingScreen />;
+    }
+
+    return user ? <TabNavigator /> : <AuthNavigator />;
+};
+
+export default AppNavigator;

@@ -1,0 +1,85 @@
+import {useCallback, useState} from 'react';
+
+export interface WifiDevice {
+    ip: string;
+    name: string;
+    isConnected: boolean;
+}
+
+export const useWifi = () => {
+    const [connectedDevice, setConnectedDevice] = useState<WifiDevice | null>(null);
+    const [isConnecting, setIsConnecting] = useState(false);
+
+    // Conectar a dispositivo WiFi (Arduino con módulo WiFi)
+    const connectToDevice = useCallback(async (ip: string, port: number = 80) => {
+        setIsConnecting(true);
+
+        try {
+            // Verificar si el dispositivo está disponible
+            const response = await fetch(`http://${ip}:${port}/status`, {
+                method: 'GET'
+            });
+
+            if (response.ok) {
+                const device: WifiDevice = {
+                    ip,
+                    name: `Arduino-${ip}`,
+                    isConnected: true,
+                };
+
+                setConnectedDevice(device);
+                setIsConnecting(false);
+                return device;
+            } else {
+                throw new Error('Dispositivo no respondió correctamente');
+            }
+        } catch (error) {
+            setIsConnecting(false);
+            console.error('Error conectando via WiFi:', error);
+            throw new Error(`No se pudo conectar al dispositivo: ${error}`);
+        }
+    }, []);
+
+    // Desconectar dispositivo WiFi
+    const disconnectDevice = useCallback(async () => {
+        setConnectedDevice(null);
+    }, []);
+
+    // Enviar comando via HTTP
+    const sendCommand = useCallback(async (command: string, data?: any) => {
+        if (!connectedDevice) {
+            throw new Error('No hay dispositivo conectado');
+        }
+
+        try {
+            const response = await fetch(`http://${connectedDevice.ip}/command`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify({
+                    command,
+                    data,
+                    timestamp: Date.now(),
+                }),
+            });
+
+            if (!response.ok) {
+                throw new Error(`Error HTTP: ${response.status}`);
+            }
+
+            return await response.json();
+        } catch (error) {
+            console.error('Error enviando comando WiFi:', error);
+            throw new Error(`No se pudo enviar el comando: ${error}`);
+        }
+    }, [connectedDevice]);
+
+    return {
+        connectedDevice,
+        isConnecting,
+        connectToDevice,
+        disconnectDevice,
+        sendCommand,
+    };
+};
