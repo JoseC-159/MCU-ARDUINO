@@ -3,9 +3,15 @@ import { View, ScrollView, Text, Alert } from 'react-native';
 import { styles } from './styles';
 import { useNotificationContext } from '@/contexts/NotificationContext';
 import MaintenanceProgressBar from '@/components/arduino/MaintenanceProgressBar';
-import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { useBluetoothContext } from '@/contexts/BluetoothContext';
+import ConnectionStatus from "@/components/Connection/connectionStatus";
+import {useConnectionManager} from "@/hooks/useConnectionManager";
+import ConnectionMethodModal from "@/components/Connection/ConnectionMethodModal";
+import BluetoothConnection from "@/components/Connection/BluetoothConnection";
+import WifiConnection from "@/components/Connection/WifiConnection";
+import DeviceManagementModal from "@/components/Connection/DeviceManagementModal";
+
+
 
 // Interfaces para los datos de mantenimiento
 interface MaintenanceItem {
@@ -20,6 +26,7 @@ interface MaintenanceItem {
 
 const StatusMenu: React.FC = () => {
     const insets = useSafeAreaInsets();
+    const [showManagementModal, setShowManagementModal] = useState(false);
     const [vehicleData, setVehicleData] = useState({
         totalKm: 12570,
         lastUpdate: new Date(),
@@ -28,9 +35,18 @@ const StatusMenu: React.FC = () => {
         notifications,
         addNotification
     } = useNotificationContext();
+
     const {
         connectedDevice,
-    } = useBluetoothContext();
+        isConnected,
+        connectionType,
+        selectedMethod,
+        showMethodModal,
+        openConnectionModal,
+        closeConnectionModal,
+        selectConnectionMethod,
+        handleConnected,
+    } = useConnectionManager();
 
     // Datos de mantenimiento (en una app real, estos vendrían de una API o base de datos)
     const [maintenanceItems, setMaintenanceItems] = useState<MaintenanceItem[]>([
@@ -182,7 +198,13 @@ const StatusMenu: React.FC = () => {
                 <View style={styles.header}>
                     <Text style={styles.title}>Estado del Vehículo</Text>
                     <View style={styles.connectionSection}>
-                    <BluetoothConnection/>
+                        <ConnectionStatus
+                            isConnected={isConnected}
+                            connectionType={connectionType}
+                            deviceName={connectedDevice?.name}
+                            onConnectPress={openConnectionModal}
+                            onManagePress={() => {setShowManagementModal(true)}}
+                        />
                     </View>
                     <Text style={styles.subtitle}>
                         {connectedDevice
@@ -218,6 +240,27 @@ const StatusMenu: React.FC = () => {
                     </Text>
                 </View>
             </ScrollView>
+
+            {/* Modal de Selección de Método */}
+            <ConnectionMethodModal
+                visible={showMethodModal}
+                onClose={closeConnectionModal}
+                onSelectMethod={selectConnectionMethod}
+            />
+
+            {/* Modal de Conexión Bluetooth */}
+            <BluetoothConnection
+                visible={selectedMethod === 'bluetooth'}
+                onClose={closeConnectionModal}
+                onConnected={handleConnected}
+            />
+
+            {/* Modal de Conexión WiFi */}
+            <WifiConnection
+                visible={selectedMethod === 'wifi'}
+                onClose={closeConnectionModal}
+                onConnected={handleConnected}
+            />
         </View>
     );
 };

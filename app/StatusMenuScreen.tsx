@@ -6,7 +6,6 @@ const StatusMenuScreen: React.FC =()  => {
     return (
         <RootLayout
             currentScreen="StatusMenu"
-            userName="Usuario Ejemplo"
         >
             <StatusMenuContent />
         </RootLayout>

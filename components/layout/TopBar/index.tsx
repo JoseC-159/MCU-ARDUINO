@@ -2,6 +2,7 @@
     import { View, Text, TouchableOpacity, Image } from 'react-native';
     import { styles } from './styles';
     import NotificationBadge from '../notifications/NotificationBadge';
+    import { useAuthContext } from '@/contexts/AuthContext';
 
     interface TopBarProps {
         userName: string;
@@ -16,6 +17,9 @@
                                                onNotificationsPress,
                                                onMenuPress
                                            }) => {
+
+        const { userData, isAuthenticated} = useAuthContext();
+
         return (
             <View style={styles.container}>
                 <View style={styles.leftSection}>
@@ -26,7 +30,9 @@
                 </View>
 
                 <View style={styles.rightSection}>
-                    <Text style={styles.userName}>{userName}</Text>
+                    <Text style={styles.userName}>
+                        {userName}
+                    </Text>
 
                     <TouchableOpacity
                         onPress={onNotificationsPress}

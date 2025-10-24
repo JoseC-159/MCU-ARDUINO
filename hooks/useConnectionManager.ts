@@ -2,8 +2,10 @@ import { useState } from 'react';
 import { useBluetoothContext } from '@/contexts/BluetoothContext';
 import { useWifi } from '@/hooks/useWifi';
 
+export type ConnectionType = 'bluetooth' | 'wifi' | null;
+
 export const useConnectionManager = () => {
-    const [selectedMethod, setSelectedMethod] = useState<'bluetooth' | 'wifi' | null>(null);
+    const [selectedMethod, setSelectedMethod] = useState<ConnectionType>(null);
     const [showMethodModal, setShowMethodModal] = useState(false);
 
     const bluetooth = useBluetoothContext();
@@ -30,7 +32,7 @@ export const useConnectionManager = () => {
     // Determinar dispositivo conectado y estado
     const connectedDevice = bluetooth.connectedDevice || wifi.connectedDevice;
     const isConnected = !!connectedDevice;
-    const connectionType = bluetooth.connectedDevice ? 'bluetooth' :
+    const connectionType: ConnectionType = bluetooth.connectedDevice ? 'bluetooth' :
         wifi.connectedDevice ? 'wifi' : null;
 
     const sendCommand = async (command: string, data?: any) => {
@@ -49,6 +51,7 @@ export const useConnectionManager = () => {
         } else if (wifi.connectedDevice) {
             await wifi.disconnectDevice();
         }
+        closeConnectionModal();
     };
 
     return {

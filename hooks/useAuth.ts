@@ -1,4 +1,3 @@
-// hooks/useAuth.ts - VERSIÓN CORREGIDA
 import { useState } from 'react';
 import {
     signInWithEmailAndPassword,
@@ -7,10 +6,14 @@ import {
 } from 'firebase/auth';
 import { auth, db } from '@/config/firebase';
 import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { useAuthContext } from '@/contexts/AuthContext';
+
+
 
 export const useAuth = () => {
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
+    const { refreshUserData } = useAuthContext();
 
     const login = async (email: string, password: string) => {
         setLoading(true);
@@ -24,6 +27,10 @@ export const useAuth = () => {
             const user = userCredential.user;
 
             console.log('✅ Login exitoso. User ID:', user.uid);
+
+            // Refrescar datos del usuario en el contexto
+            await refreshUserData();
+
             return user;
 
         } catch (error: any) {
@@ -62,13 +69,13 @@ export const useAuth = () => {
         try {
             console.log('📝 Intentando registrar:', email);
 
-            // ✅ 1. Crear usuario en Firebase Auth
+            // 1. Crear usuario en Firebase Auth
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            console.log('✅ Usuario creado en Auth. ID:', user.uid);
+            console.log('Usuario creado en Auth. ID:', user.uid);
 
-            // ✅ 2. Crear documento en Firestore
+            // 2. Crear documento en Firestore
             await setDoc(doc(db, 'users', user.uid), {
                 name,
                 email,
@@ -76,13 +83,17 @@ export const useAuth = () => {
                 vehicles: []
             });
 
-            console.log('✅ Usuario guardado en Firestore');
+            console.log('Usuario guardado en Firestore');
+
+            // 3. Refrescar datos del usuario en el contexto
+            await refreshUserData();
+
             return user;
 
         } catch (error: any) {
             console.error('❌ Error en registro:', error.code, error.message);
 
-            let errorMessage = 'Error al registrar usuario';
+            let errorMessage = 'Error al registrar usuario.';
 
             switch (error.code) {
                 case AuthErrorCodes.EMAIL_EXISTS:
