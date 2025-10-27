@@ -2,7 +2,6 @@
     import { View, Text, TouchableOpacity, Image } from 'react-native';
     import { styles } from './styles';
     import NotificationBadge from '../notifications/NotificationBadge';
-    import { useAuthContext } from '@/contexts/AuthContext';
 
     interface TopBarProps {
         userName: string;
@@ -18,14 +17,12 @@
                                                onMenuPress
                                            }) => {
 
-        const { userData, isAuthenticated} = useAuthContext();
-
         return (
             <View style={styles.container}>
                 <View style={styles.leftSection}>
                     <Image
                         source={require('@/assets/ExampleImages/mcu-icon.png')}
-                        style={styles.icon}
+                        style={styles.iconLogo}
                     />
                 </View>
 
