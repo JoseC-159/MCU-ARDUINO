@@ -38,35 +38,23 @@ const RootLayout: React.FC<RootLayoutProps> = ({
         setNotificationCenterVisible(false);
     };
 
-    const handleMenuPress = () => {
-        Alert.alert(
-            'Menú de Usuario',
-            `Bienvenido, ${userData?.name || 'Usuario'}`,
-            [
-                {
-                    text: 'Cerrar Sesión',
-                    style: 'destructive',
-                    onPress: async () => {
-                        try {
-                            await logout();
-                            // Navegar al login después de cerrar sesión
-                            navigation.navigate('Login' as never);
-                            Alert.alert('Sesión cerrada', 'Has cerrado sesión exitosamente');
-                        } catch (error) {
-                            Alert.alert('Error', 'No se pudo cerrar la sesión');
-                        }
-                    }
-                },
-                {
-                    text: 'Mi Perfil',
-                    onPress: () => Alert.alert('Perfil', 'Funcionalidad en desarrollo')
-                },
-                {
-                    text: 'Cancelar',
-                    style: 'cancel'
-                }
-            ]
-        );
+    const handleProfilePress = () => {
+        Alert.alert('Perfil', 'Funcionalidad en desarrollo');
+        // navigation.navigate('Profile' as never);
+    };
+
+    const handleAboutPress = () => {
+        navigation.navigate('About' as never);
+    };
+
+    const handleLogoutPress = async () => {
+        try {
+            await logout();
+            navigation.navigate('Login' as never);
+            Alert.alert('Sesión cerrada', 'Has cerrado sesión exitosamente');
+        } catch (error) {
+            Alert.alert('Error', 'No se pudo cerrar la sesión');
+        }
     };
 
     return (
@@ -84,7 +72,9 @@ const RootLayout: React.FC<RootLayoutProps> = ({
                 userName={userData?.name || 'Invitado'}
                 unreadNotificationsCount={unreadCount}
                 onNotificationsPress={handleNotificationsPress}
-                onMenuPress={handleMenuPress}
+                onProfilePress={handleProfilePress}
+                onAboutPress={handleAboutPress}
+                onLogoutPress={handleLogoutPress}
             />
 
             {/* Contenido */}
