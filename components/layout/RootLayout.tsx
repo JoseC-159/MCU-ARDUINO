@@ -6,21 +6,21 @@ import BottomBar from './BottomBar';
 import NotificationCenter from './notifications/NotificationCenter';
 import { useNotificationContext } from '@/contexts/NotificationContext';
 import { useNavigation } from 'expo-router';
+import { useAuthContext } from '@/contexts/AuthContext';
 
 interface RootLayoutProps {
     children: React.ReactNode;
     currentScreen: string;
-    userName: string;
 }
 
 const RootLayout: React.FC<RootLayoutProps> = ({
-    children,
-    currentScreen,
-    userName,
-}) => {
+                                                    children,
+                                                    currentScreen,
+                                                }) => {
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
     const [notificationCenterVisible, setNotificationCenterVisible] = useState(false);
+    const { userData, isAuthenticated, logout }  = useAuthContext();
 
     const {
         unreadCount,
@@ -38,10 +38,24 @@ const RootLayout: React.FC<RootLayoutProps> = ({
         setNotificationCenterVisible(false);
     };
 
-    const handleMenuPress = () => {
-        console.log('Menú');
-        Alert.alert('Menú', 'Funcionalidad en desarrollo.');
-    }
+    const handleProfilePress = () => {
+        Alert.alert('Perfil', 'Funcionalidad en desarrollo');
+        // navigation.navigate('Profile' as never);
+    };
+
+    const handleAboutPress = () => {
+        navigation.navigate('About' as never);
+    };
+
+    const handleLogoutPress = async () => {
+        try {
+            await logout();
+            navigation.navigate('Login' as never);
+            Alert.alert('Sesión cerrada', 'Has cerrado sesión exitosamente');
+        } catch (error) {
+            Alert.alert('Error', 'No se pudo cerrar la sesión');
+        }
+    };
 
     return (
         <View style={[
@@ -55,13 +69,15 @@ const RootLayout: React.FC<RootLayoutProps> = ({
         ]}>
             {/* TopBar Fija */}
             <TopBar
-                userName={userName}
+                userName={userData?.name || 'Invitado'}
                 unreadNotificationsCount={unreadCount}
                 onNotificationsPress={handleNotificationsPress}
-                onMenuPress={handleMenuPress}
+                onProfilePress={handleProfilePress}
+                onAboutPress={handleAboutPress}
+                onLogoutPress={handleLogoutPress}
             />
 
-            {/* Contenido que cambia con transición */}
+            {/* Contenido */}
             <View style={styles.contentContainer}>
                 {children}
             </View>
@@ -89,11 +105,11 @@ const RootLayout: React.FC<RootLayoutProps> = ({
 const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#2c3e50', // Color de fondo que coincida con tus barras
+        backgroundColor: '#2c3e50',
     },
     contentContainer: {
         flex: 1,
-        backgroundColor: 'yellow', // Color de fondo del contenido
+        backgroundColor: '#f8f9fa',
     },
 });
 

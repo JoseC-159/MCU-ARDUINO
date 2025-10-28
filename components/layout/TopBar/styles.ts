@@ -12,6 +12,7 @@ export const styles = StyleSheet.create({
     leftSection: {
         flexDirection: 'row',
         alignItems: 'center',
+        marginLeft: -5,
     },
     rightSection: {
         flexDirection: 'row',
@@ -19,6 +20,11 @@ export const styles = StyleSheet.create({
     },
     icon: {
         width: 24,
+        height: 24,
+        tintColor: '#ecf0f1',
+    },
+    iconLogo: {
+        width: 154,
         height: 24,
         tintColor: '#ecf0f1',
     },

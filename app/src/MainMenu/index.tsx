@@ -8,6 +8,7 @@ import ConnectionMethodModal from '@/components/Connection/ConnectionMethodModal
 import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import WifiConnection from '@/components/Connection/WifiConnection';
 import ConnectionStatus from '@/components/Connection/connectionStatus'
+import DeviceManagementModal from '@/components/Connection/DeviceManagementModal';
 
 
 
@@ -16,6 +17,7 @@ const MainMenu: React.FC = () => {
     const [radioOn, setRadioOn] = useState(false);
     const [lightsOn, setLightsOn] = useState(false);
     const [acOn, setAcOn] = useState(false);
+    const [showManagementModal, setShowManagementModal] = useState(false);
 
     const {
         connectedDevice,
@@ -79,6 +81,7 @@ const MainMenu: React.FC = () => {
                             connectionType={connectionType}
                             deviceName={connectedDevice?.name}
                             onConnectPress={openConnectionModal}
+                            onManagePress={() => setShowManagementModal(true)}
                         />
                     </View>
                 </View>
@@ -155,7 +158,15 @@ const MainMenu: React.FC = () => {
                 onClose={closeConnectionModal}
                 onConnected={handleConnected}
             />
+
+            {/* Modal de Gestión del Dispositivo */}
+            <DeviceManagementModal
+                visible={showManagementModal}
+                onClose={() => setShowManagementModal(false)}
+            />
+
         </View>
+
     );
 };
 

@@ -1,11 +1,11 @@
 import { SafeAreaProvider } from 'react-native-safe-area-context';
-import { StatusBar } from 'expo-status-bar';
 import { NotificationProvider } from '@/contexts/NotificationContext';
 import AppNavigator from "@/navigation/AppNavigator";
 import * as NavigationBar from 'expo-navigation-bar';
 import { Platform } from 'react-native';
 import { useEffect } from 'react';
 import {BluetoothProvider} from "@/contexts/BluetoothContext";
+import {AuthProvider} from "@/contexts/AuthContext";
 
 export default function RootLayout() {
     useEffect(() => {
@@ -16,11 +16,13 @@ export default function RootLayout() {
     }, []);
     return (
         <SafeAreaProvider>
-            <BluetoothProvider>
-                <NotificationProvider>
-                <AppNavigator/>
-                </NotificationProvider>
-            </BluetoothProvider>
+            <AuthProvider>
+                <BluetoothProvider>
+                    <NotificationProvider>
+                    <AppNavigator/>
+                    </NotificationProvider>
+                </BluetoothProvider>
+            </AuthProvider>
         </SafeAreaProvider>
     );
 }

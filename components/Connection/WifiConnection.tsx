@@ -1,4 +1,3 @@
-// components/Connection/WifiConnection.tsx
 import React, { useState } from 'react';
 import {View, Text, TextInput, TouchableOpacity, Modal, Alert, ActivityIndicator, StyleSheet} from 'react-native';
 import { useWifi } from '@/hooks/useWifi';
@@ -94,116 +93,71 @@ const WifiConnection: React.FC<WifiConnectionProps> = ({
 };
 
 const styles = StyleSheet.create({
-    overlay: {
-        flex: 1,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
-        justifyContent: 'center',
-        alignItems: 'center',
-        padding: 20,
-    },
     modalContainer: {
+        flex: 1,
         backgroundColor: 'white',
-        borderRadius: 16,
         padding: 20,
-        width: '100%',
-        maxWidth: 400,
-        shadowColor: '#000',
-        shadowOffset: {
-            width: 0,
-            height: 2,
-        },
-        shadowOpacity: 0.25,
-        shadowRadius: 3.84,
-        elevation: 5,
     },
     modalHeader: {
         flexDirection: 'row',
         justifyContent: 'space-between',
         alignItems: 'center',
-        marginBottom: 20,
+        marginBottom: 30,
+        paddingTop: 10,
     },
     modalTitle: {
-        fontSize: 18,
+        fontSize: 20,
         fontWeight: 'bold',
         color: '#2c3e50',
-        flex: 1,
     },
     closeButton: {
-        padding: 4,
+        padding: 8,
     },
     closeButtonText: {
-        fontSize: 18,
+        fontSize: 20,
         color: '#7f8c8d',
         fontWeight: 'bold',
     },
-    methodsContainer: {
-        marginBottom: 20,
-    },
-    methodButton: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        backgroundColor: '#f8f9fa',
-        borderRadius: 12,
-        padding: 16,
-        marginBottom: 12,
-        borderWidth: 1,
-        borderColor: '#e9ecef',
-    },
-    methodIconContainer: {
-        marginRight: 12,
-    },
-    methodIcon: {
-        fontSize: 24,
-    },
-    methodTextContainer: {
+    wifiForm: {
         flex: 1,
     },
-    methodTitle: {
+    inputLabel: {
         fontSize: 16,
         fontWeight: '600',
         color: '#2c3e50',
-        marginBottom: 4,
-    },
-    methodDescription: {
-        fontSize: 12,
-        color: '#7f8c8d',
-        lineHeight: 16,
-    },
-    cancelButton: {
-        backgroundColor: '#e9ecef',
-        borderRadius: 8,
-        padding: 12,
-        alignItems: 'center',
-    },
-    cancelButtonText: {
-        color: '#6c757d',
-        fontWeight: '600',
-        fontSize: 16,
-    },
-    wifiForm: {
-        flexDirection: 'row',
-    },
-    inputLabel: {
-        flex: 1,
+        marginBottom: 8,
+        marginTop: 16,
     },
     textInput: {
-        flex: 1,
-    },
-    connectButton: {
-        flex: 1,
-    },
-    connectingButton: {
-        flex: 1,
-    },
-    connectingButtonText: {
+        borderWidth: 1,
+        borderColor: '#ddd',
+        borderRadius: 8,
+        padding: 12,
         fontSize: 16,
+        backgroundColor: '#f8f9fa',
     },
     helpText: {
-        fontSize: 16,
+        fontSize: 14,
+        color: '#7f8c8d',
+        marginTop: 24,
+        marginBottom: 24,
+        lineHeight: 20,
+    },
+    connectButton: {
+        backgroundColor: '#007AFF',
+        borderRadius: 8,
+        padding: 16,
+        alignItems: 'center',
+        marginTop: 20,
+    },
+    connectingButton: {
+        opacity: 0.7,
     },
     connectButtonText: {
+        color: 'white',
         fontSize: 16,
-    }
+        fontWeight: '600',
+    },
 });
 
 export default WifiConnection;
