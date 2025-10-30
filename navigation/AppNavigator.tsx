@@ -3,6 +3,7 @@ import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
 import MainMenuScreen from '../app/MainMenuScreen';
 import StatusMenuScreen from '../app/StatusMenuScreen';
+import AboutScreen from '../app/AboutScreen';
 import Login from '@/app/src/Login';
 import Register from '@/app/src/Register';
 import { onAuthStateChanged, User } from 'firebase/auth';
@@ -39,6 +40,7 @@ const TabNavigator = () => {
             >
                 <Tab.Screen name="MainMenu" component={MainMenuScreen} />
                 <Tab.Screen name="StatusMenu" component={StatusMenuScreen} />
+                <Tab.Screen name="About" component={AboutScreen} />
             </Tab.Navigator>
     );
 };
