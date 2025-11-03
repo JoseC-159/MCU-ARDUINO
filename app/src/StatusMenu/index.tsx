@@ -6,6 +6,7 @@ import MaintenanceProgressBar from '@/components/arduino/MaintenanceProgressBar'
 import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useBluetoothContext } from '@/contexts/BluetoothContext';
+import ConnectionStatus from "@/components/Connection/connectionStatus";
 
 // Interfaces para los datos de mantenimiento
 interface MaintenanceItem {
@@ -181,9 +182,6 @@ const StatusMenu: React.FC = () => {
             <ScrollView contentContainerStyle={styles.content}>
                 <View style={styles.header}>
                     <Text style={styles.title}>Estado del Vehículo</Text>
-                    <View style={styles.connectionSection}>
-                    <BluetoothConnection/>
-                    </View>
                     <Text style={styles.subtitle}>
                         {connectedDevice
                             ? `Kilómetros registrados: ${vehicleData.totalKm} km`
