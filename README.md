@@ -108,3 +108,117 @@ MCU-ARDUINO/
 - Plataforma objetivo: Android e iOS
 - Backend: Actualmente usando datos mock, integración con Firebase en progreso
 - Arduino: Compatible con módulos Bluetooth BLE y WiFi
+
+```
+MCU-ARDUINO
+├─ .cursor
+│  └─ mcp.json
+├─ app
+│  ├─ AboutScreen.tsx
+│  ├─ MainMenuScreen.tsx
+│  ├─ src
+│  │  ├─ About
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Login
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ MainMenu
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ MCUconfig
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Register
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  └─ StatusMenu
+│  │     ├─ index.tsx
+│  │     └─ styles.ts
+│  ├─ StatusMenuScreen.tsx
+│  └─ _layout.tsx
+├─ app.json
+├─ assets
+│  ├─ ExampleImages
+│  │  ├─ android-icon-background.png
+│  │  ├─ android-icon-foreground.png
+│  │  ├─ android-icon-monochrome.png
+│  │  ├─ favicon.png
+│  │  ├─ icon.png
+│  │  ├─ mcu-icon.png
+│  │  ├─ partial-react-logo.png
+│  │  ├─ react-logo.png
+│  │  ├─ react-logo@2x.png
+│  │  ├─ react-logo@3x.png
+│  │  └─ splash-icon.png
+│  └─ icons
+│     ├─ ac.png
+│     ├─ doors.png
+│     ├─ engine.png
+│     ├─ home.png
+│     ├─ lights.png
+│     ├─ menu.png
+│     ├─ notifications.png
+│     ├─ Radio.jpg
+│     ├─ Radio.png
+│     ├─ status.png
+│     └─ windows.png
+├─ components
+│  ├─ arduino
+│  │  ├─ Controlbutton
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  └─ MaintenanceProgressBar
+│  │     └─ index.tsx
+│  ├─ Connection
+│  │  ├─ BluetoothConnection.tsx
+│  │  ├─ ConnectionMethodModal.tsx
+│  │  ├─ connectionStatus.tsx
+│  │  ├─ DeviceManagementModal.tsx
+│  │  ├─ styles.ts
+│  │  ├─ WifiConnection.tsx
+│  │  └─ WifiStyles.ts
+│  └─ layout
+│     ├─ BottomBar
+│     │  ├─ index.tsx
+│     │  └─ styles.ts
+│     ├─ MenuBar
+│     │  ├─ index.tsx
+│     │  └─ styles.ts
+│     ├─ notifications
+│     │  ├─ NotificationBadge
+│     │  │  ├─ index.tsx
+│     │  │  └─ styles.ts
+│     │  └─ NotificationCenter
+│     │     ├─ index.tsx
+│     │     └─ styles.ts
+│     ├─ RootLayout.tsx
+│     └─ TopBar
+│        ├─ index.tsx
+│        └─ styles.ts
+├─ config
+│  └─ firebase.ts
+├─ constants
+│  ├─ styles.ts
+│  └─ theme.ts
+├─ contexts
+│  ├─ AuthContext.tsx
+│  ├─ BluetoothContext.tsx
+│  └─ NotificationContext.tsx
+├─ eslint.config.js
+├─ hooks
+│  ├─ useAuth.ts
+│  ├─ useBluetooth.ts
+│  ├─ useBluetoothTest.ts
+│  ├─ useConnectionManager.ts
+│  ├─ useNotification.ts
+│  ├─ useVehicleData.ts
+│  └─ useWifi.ts
+├─ navigation
+│  └─ AppNavigator.tsx
+├─ package-lock.json
+├─ package.json
+├─ README.md
+└─ tsconfig.json
+
+```

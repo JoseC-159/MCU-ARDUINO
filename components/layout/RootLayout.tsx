@@ -39,8 +39,7 @@ const RootLayout: React.FC<RootLayoutProps> = ({
     };
 
     const handleProfilePress = () => {
-        Alert.alert('Perfil', 'Funcionalidad en desarrollo');
-        // navigation.navigate('Profile' as never);
+        navigation.navigate('Profile' as never);
     };
 
     const handleAboutPress = () => {

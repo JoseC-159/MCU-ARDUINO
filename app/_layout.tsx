@@ -19,7 +19,7 @@ export default function RootLayout() {
             <AuthProvider>
                 <BluetoothProvider>
                     <NotificationProvider>
-                    <AppNavigator/>
+                        <AppNavigator/>
                     </NotificationProvider>
                 </BluetoothProvider>
             </AuthProvider>

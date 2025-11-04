@@ -1,6 +1,7 @@
 import {useCallback, useState} from 'react';
 
 export interface WifiDevice {
+    id: string;
     ip: string;
     name: string;
     isConnected: boolean;
@@ -21,7 +22,10 @@ export const useWifi = () => {
             });
 
             if (response.ok) {
+                const deviceId = `WIFI-${ip.replace(/\./g, '-')}-${port}`;
+
                 const device: WifiDevice = {
+                    id: deviceId,
                     ip,
                     name: `Arduino-${ip}`,
                     isConnected: true,

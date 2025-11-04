@@ -44,14 +44,14 @@ const AboutScreen: React.FC = () => {
 
                 <View style={styles.statusFeatures}>
                     <Text style={styles.statusFeatureItem}>
-                        <Text style={styles.featureBold}>• Seguimiento de Kilometraje:</Text> Monitorea automáticamente la distancia recorrida
+                        <Text style={styles.featureBold}>• Seguimiento de Kilometraje:</Text> Señala automáticamente la distancia recorrida
                     </Text>
                     <Text style={styles.statusFeatureItem}>
                         <Text style={styles.featureBold}>• Alertas de Mantenimiento:</Text> Notificaciones proactivas para cambios de aceite, filtros, bujías, etc.
                     </Text>
                     <Text style={styles.statusFeatureItem}>
                         <Text style={styles.featureBold}>• Barras de Progreso Visuales:</Text> Representación gráfica del desgaste de componentes
-                    </Text>
+                    </Text>:
                     <Text style={styles.statusFeatureItem}>
                         <Text style={styles.featureBold}>• Recomendaciones del Fabricante:</Text> Intervalos basados en especificaciones oficiales
                     </Text>
@@ -69,11 +69,11 @@ const AboutScreen: React.FC = () => {
 
                 <View style={styles.maintenanceExamples}>
                     <Text style={styles.exampleTitle}>Mantenimientos que monitoreamos:</Text>
-                    <Text style={styles.exampleItem}>🛢️ Cambio de aceite - cada 15,000 km</Text>
-                    <Text style={styles.exampleItem}>🌬️ Filtro de aire - cada 20,000 km</Text>
-                    <Text style={styles.exampleItem}>⚡ Bujías - cada 30,000 km</Text>
-                    <Text style={styles.exampleItem}>⛽ Filtro de combustible - cada 40,000 km</Text>
-                    <Text style={styles.exampleItem}>🛑 Líquido de frenos - cada 60,000 km</Text>
+                    <Text style={styles.exampleItem}>🛢️ Cambio de aceite</Text>
+                    <Text style={styles.exampleItem}>🌬️ Filtro de aire</Text>
+                    <Text style={styles.exampleItem}>⚡ Bujías</Text>
+                    <Text style={styles.exampleItem}>⛽ Filtro de combustible</Text>
+                    <Text style={styles.exampleItem}>🛑 Líquido de frenos</Text>
                 </View>
             </View>
 
