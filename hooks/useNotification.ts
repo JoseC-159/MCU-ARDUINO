@@ -4,7 +4,7 @@ export interface Notification {
     id: string;
     title: string;
     message: string;
-    type: 'maintenance' | 'system' | 'warning';
+    type: 'maintenance' | 'system' | 'warning' | 'critical';
     timestamp: Date;
     read: boolean;
     maintenanceItemId?: string;

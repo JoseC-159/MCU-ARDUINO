@@ -1,7 +1,8 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import {getFirestore} from "firebase/firestore";
-import {initializeAuth} from "firebase/auth";
+import { getAuth } from 'firebase/auth';
+import { getFunctions } from 'firebase/functions';
 
 const firebaseConfig = {
     apiKey: "AIzaSyDG-9eK70GjvIgMmlC6UiLPEF-iA_MnfVc",
@@ -15,5 +16,9 @@ const firebaseConfig = {
 
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
+
 export const db = getFirestore(app);
-export const auth = initializeAuth(app);
+export const auth = getAuth(app);
+export const functions = getFunctions(app);
+
+export default app;

@@ -20,7 +20,7 @@ const RootLayout: React.FC<RootLayoutProps> = ({
     const insets = useSafeAreaInsets();
     const navigation = useNavigation();
     const [notificationCenterVisible, setNotificationCenterVisible] = useState(false);
-    const { userData, isAuthenticated, logout }  = useAuthContext();
+    const { userData, logout }  = useAuthContext();
 
     const {
         unreadCount,

@@ -140,6 +140,10 @@ export const notificationTypeStyles = {
         borderLeftColor: '#3498db',
         backgroundColor: '#ebf5fb',
     },
+    critical: {
+        borderLeftColor: '#e74c3c',
+        backgroundColor: '#f39c12',
+    }
 };
 
 // Variantes para el modal según el tipo de dispositivo

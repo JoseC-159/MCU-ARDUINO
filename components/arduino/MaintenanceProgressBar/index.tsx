@@ -1,71 +1,132 @@
 import React from 'react';
-import { View, Text, StyleSheet } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 
 interface MaintenanceProgressBarProps {
     title: string;
-    currentValue: number;
-    maxValue: number;
-    unit: string;
-    recommendedInterval: number;
-    warningThreshold?: number; // Porcentaje para mostrar advertencia (0-100)
+    sistema: string;
+    currentKm: number;
+    currentMonths: number;
+    nextMaintenanceKm: number;
+    nextMaintenanceDate: Date;
+    progressKm: number;
+    progressMonths: number;
+    status: 'ok' | 'warning' | 'critical';
+    recommendedAction: string;
+    observaciones?: string;
+    onPress?: () => void;
 }
 
 const MaintenanceProgressBar: React.FC<MaintenanceProgressBarProps> = ({
                                                                            title,
-                                                                           currentValue,
-                                                                           maxValue,
-                                                                           unit,
-                                                                           recommendedInterval,
-                                                                           warningThreshold = 80
+                                                                           sistema,
+                                                                           currentKm,
+                                                                           currentMonths,
+                                                                           nextMaintenanceKm,
+                                                                           nextMaintenanceDate,
+                                                                           progressKm,
+                                                                           progressMonths,
+                                                                           status,
+                                                                           recommendedAction,
+                                                                           observaciones,
+                                                                           onPress,
                                                                        }) => {
-    const percentage = Math.min((currentValue / maxValue) * 100, 100);
-    const isWarning = percentage >= warningThreshold;
-    const kmUntilMaintenance = Math.max(maxValue - currentValue, 0);
+    const getStatusColor = () => {
+        switch (status) {
+            case 'critical': return '#e74c3c';
+            case 'warning': return '#f39c12';
+            case 'ok': return '#27ae60';
+            default: return '#3498db';
+        }
+    };
 
-    // Calcular fecha estimada para mantenimiento (basado en uso promedio)
-    const averageDailyKm = 50; // Puedes ajustar esto o hacerlo dinámico
-    const daysUntilMaintenance = Math.ceil(kmUntilMaintenance / averageDailyKm);
+    const getStatusText = () => {
+        switch (status) {
+            case 'critical': return 'Mantenimiento Requerido';
+            case 'warning': return 'Mantenimiento Próximo';
+            case 'ok': return 'En Buen Estado';
+            default: return 'Estado Desconocido';
+        }
+    };
+
+    const formatKm = (km: number) => {
+        return km.toLocaleString('es-ES') + ' km';
+    };
+
+    const formatDate = (date: Date) => {
+        return date.toLocaleDateString('es-ES');
+    };
+
+    const kmRemaining = Math.max(nextMaintenanceKm - currentKm, 0);
+    const daysRemaining = Math.max(Math.ceil((nextMaintenanceDate.getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000)), 0);
 
     return (
-        <View style={styles.container}>
+        <TouchableOpacity
+            style={[styles.container, { borderLeftColor: getStatusColor() }]}
+            onPress={onPress}
+            activeOpacity={0.7}
+        >
             <View style={styles.header}>
-                <Text style={styles.title}>{title}</Text>
-                <Text style={[styles.status, isWarning && styles.warningStatus]}>
-                    {isWarning ? 'Mantenimiento Próximo' : 'En Buen Estado'}
-                </Text>
-            </View>
-
-            <View style={styles.progressContainer}>
-                <View style={styles.progressBackground}>
-                    <View
-                        style={[
-                            styles.progressFill,
-                            { width: `${percentage}%` },
-                            isWarning && styles.warningProgress
-                        ]}
-                    />
+                <View style={styles.titleContainer}>
+                    <Text style={styles.componente}>{title}</Text>
+                    <Text style={styles.sistema}>{sistema}</Text>
                 </View>
-                <Text style={styles.percentageText}>{Math.round(percentage)}%</Text>
+                <View style={[styles.statusBadge, { backgroundColor: getStatusColor() }]}>
+                    <Text style={styles.statusText}>{getStatusText()}</Text>
+                </View>
             </View>
 
-            <View style={styles.details}>
-                <Text style={styles.detailText}>
-                    {currentValue} {unit} de {maxValue} {unit}
-                </Text>
-                <Text style={styles.detailText}>
-                    Restante: {kmUntilMaintenance} {unit}
-                </Text>
+            <View style={styles.progressSection}>
+                {/* Progreso por Kilometraje */}
+                <View style={styles.progressItem}>
+                    <Text style={styles.progressLabel}>Kilometraje</Text>
+                    <View style={styles.progressRow}>
+                        <View style={styles.progressBackground}>
+                            <View
+                                style={[
+                                    styles.progressFill,
+                                    { width: `${Math.min(progressKm, 100)}%`, backgroundColor: getStatusColor() }
+                                ]}
+                            />
+                        </View>
+                        <Text style={styles.progressPercentage}>{Math.round(progressKm)}%</Text>
+                    </View>
+                    <View style={styles.progressDetails}>
+                        <Text style={styles.detailText}>Actual: {formatKm(currentKm)}</Text>
+                        <Text style={styles.detailText}>Próximo: {formatKm(nextMaintenanceKm)}</Text>
+                        <Text style={styles.detailText}>Restante: {formatKm(kmRemaining)}</Text>
+                    </View>
+                </View>
+
+                {/* Progreso por Tiempo */}
+                <View style={styles.progressItem}>
+                    <Text style={styles.progressLabel}>Tiempo</Text>
+                    <View style={styles.progressRow}>
+                        <View style={styles.progressBackground}>
+                            <View
+                                style={[
+                                    styles.progressFill,
+                                    { width: `${Math.min(progressMonths, 100)}%`, backgroundColor: getStatusColor() }
+                                ]}
+                            />
+                        </View>
+                        <Text style={styles.progressPercentage}>{Math.round(progressMonths)}%</Text>
+                    </View>
+                    <View style={styles.progressDetails}>
+                        <Text style={styles.detailText}>Meses actual: {currentMonths}</Text>
+                        <Text style={styles.detailText}>Próximo: {formatDate(nextMaintenanceDate)}</Text>
+                        <Text style={styles.detailText}>Días restantes: {daysRemaining}</Text>
+                    </View>
+                </View>
             </View>
 
             <View style={styles.recommendation}>
-                <Text style={styles.recommendationText}>
-                    Mantenimiento recomendado cada {recommendedInterval} {unit}
-                </Text>
-                <Text style={styles.recommendationText}>
-                    Estimado: ~{daysUntilMaintenance} días ({kmUntilMaintenance} {unit})
-                </Text>
+                <Text style={styles.actionLabel}>Acción recomendada:</Text>
+                <Text style={styles.actionText}>{recommendedAction}</Text>
+                {observaciones && (
+                    <Text style={styles.observaciones}>Observaciones: {observaciones}</Text>
+                )}
             </View>
-        </View>
+        </TouchableOpacity>
     );
 };
 
@@ -74,7 +135,8 @@ const styles = StyleSheet.create({
         backgroundColor: '#fff',
         borderRadius: 12,
         padding: 16,
-        marginVertical: 8,
+        marginVertical: 6,
+        borderLeftWidth: 4,
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
@@ -84,68 +146,100 @@ const styles = StyleSheet.create({
     header: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        alignItems: 'center',
-        marginBottom: 12,
+        alignItems: 'flex-start',
+        marginBottom: 16,
     },
-    title: {
+    titleContainer: {
+        flex: 1,
+    },
+    componente: {
         fontSize: 16,
         fontWeight: '600',
         color: '#2c3e50',
+        marginBottom: 4,
     },
-    status: {
-        fontSize: 14,
-        fontWeight: '500',
-        color: '#27ae60',
+    sistema: {
+        fontSize: 12,
+        color: '#7f8c8d',
+        fontStyle: 'italic',
     },
-    warningStatus: {
-        color: '#e74c3c',
+    statusBadge: {
+        paddingHorizontal: 8,
+        paddingVertical: 4,
+        borderRadius: 12,
+        marginLeft: 8,
     },
-    progressContainer: {
+    statusText: {
+        color: '#fff',
+        fontSize: 10,
+        fontWeight: '600',
+    },
+    progressSection: {
+        gap: 12,
+    },
+    progressItem: {
+        marginBottom: 8,
+    },
+    progressLabel: {
+        fontSize: 12,
+        fontWeight: '600',
+        color: '#7f8c8d',
+        marginBottom: 6,
+    },
+    progressRow: {
         flexDirection: 'row',
         alignItems: 'center',
-        marginBottom: 8,
+        marginBottom: 6,
     },
     progressBackground: {
         flex: 1,
-        height: 10,
+        height: 8,
         backgroundColor: '#ecf0f1',
-        borderRadius: 5,
+        borderRadius: 4,
         marginRight: 10,
         overflow: 'hidden',
     },
     progressFill: {
         height: '100%',
-        backgroundColor: '#3498db',
-        borderRadius: 5,
+        borderRadius: 4,
     },
-    warningProgress: {
-        backgroundColor: '#e74c3c',
-    },
-    percentageText: {
-        fontSize: 14,
+    progressPercentage: {
+        fontSize: 12,
         fontWeight: '600',
         color: '#7f8c8d',
-        minWidth: 40,
+        minWidth: 35,
         textAlign: 'right',
     },
-    details: {
+    progressDetails: {
         flexDirection: 'row',
         justifyContent: 'space-between',
-        marginBottom: 8,
     },
     detailText: {
-        fontSize: 14,
-        color: '#7f8c8d',
+        fontSize: 10,
+        color: '#95a5a6',
     },
     recommendation: {
         borderTopWidth: 1,
         borderTopColor: '#ecf0f1',
-        paddingTop: 8,
+        paddingTop: 12,
+        marginTop: 8,
     },
-    recommendationText: {
+    actionLabel: {
         fontSize: 12,
+        fontWeight: '600',
+        color: '#7f8c8d',
+        marginBottom: 4,
+    },
+    actionText: {
+        fontSize: 14,
+        color: '#2c3e50',
+        fontWeight: '500',
+    },
+    observaciones: {
+        fontSize: 11,
         color: '#95a5a6',
         fontStyle: 'italic',
+        marginTop: 4,
     },
 });
 
