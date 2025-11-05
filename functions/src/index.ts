@@ -7,16 +7,15 @@
  * See a full list of supported triggers at https://firebase.google.com/docs/functions
  */
 
-import {setGlobalOptions} from "firebase-functions";
-import * as bigquery from './bigquery';
+import { setGlobalOptions } from 'firebase-functions/v2';
+import { getMaintenanceData } from './bigquery.js';
+import { getIntervalData } from './bigquery.js';
+import { getSymbolData } from './bigquery.js';
+import { getConditionData } from './bigquery.js';
 
 // Start writing functions
 
-export const getMaintenanceData = bigquery.getMaintenanceData;
-export const getIntervalData = bigquery.getIntervalData;
-export const getSymbolData = bigquery.getSymbolData;
-export const getConditionData = bigquery.getConditionData;
-
+export { getMaintenanceData, getIntervalData, getSymbolData, getConditionData };
 
 // https://firebase.google.com/docs/functions/typescript
 
@@ -31,10 +30,10 @@ export const getConditionData = bigquery.getConditionData;
 // In the v1 API, each function can only serve one request per container, so
 // this will be the maximum concurrent request count.
 setGlobalOptions({
-    maxInstances: 10,
-    region: "nam5",
-    timeoutSeconds: 540,
-    memory: "256MiB",
+  maxInstances: 10,
+  region: 'us-central1',
+  timeoutSeconds: 540,
+  memory: '256MiB',
 });
 
 // export const helloWorld = onRequest((request, response) => {
