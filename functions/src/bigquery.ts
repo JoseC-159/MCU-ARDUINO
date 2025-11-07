@@ -3,7 +3,9 @@ import { onCall } from 'firebase-functions/v2/https';
 import { HttpsError } from 'firebase-functions/v2/https';
 import { BigQuery } from '@google-cloud/bigquery';
 
-const bigquery = new BigQuery();
+const bigquery = new BigQuery({
+  projectId: 'recordatorio-manual',
+});
 
 // Obtener datos de mantenimiento periódico
 export const getMaintenanceData = onCall({
@@ -17,6 +19,10 @@ export const getMaintenanceData = onCall({
   }
 
   try {
+    console.log('🔧 Configuración BigQuery:');
+    console.log('- Proyecto configurado:', 'recordatorio-manual');
+    console.log('- Service Account:', process.env.GCP_PROJECT ? `${process.env.GCP_PROJECT}-compute@developer.gserviceaccount.com` : 'No disponible');
+
     const query = `
       SELECT 
         id, sistema, componente, km_10, km_20, km_30, km_40, km_50, km_60, km_70, km_80, observaciones
@@ -24,12 +30,17 @@ export const getMaintenanceData = onCall({
       ORDER BY sistema, componente
     `;
 
+    console.log('🔍 Ejecutando query:', query);
+
     const [job] = await bigquery.createQueryJob({
       query: query,
       location: 'US',
     });
 
+    console.log('📤 Job creado:', job.id);
+
     const [rows] = await job.getQueryResults();
+    console.log(`✅ BigQuery: ${rows.length} filas obtenidas`);
     return { success: true, data: rows };
   } catch (error) {
     console.error('Error en BigQuery:', error);

@@ -1,4 +1,6 @@
-import {StyleSheet} from "react-native";
+import {StyleSheet, Dimensions} from "react-native";
+
+const { width } = Dimensions.get('window');
 
 export const styles = StyleSheet.create({
     // Estado: Conectado
@@ -10,7 +12,7 @@ export const styles = StyleSheet.create({
         borderWidth: 1,
         borderColor: '#e9ecef',
         borderRadius: 12,
-        paddingHorizontal: 16,
+        paddingHorizontal: 36,
         paddingVertical: 12,
         marginVertical: 8,
         shadowColor: '#000',
@@ -24,11 +26,7 @@ export const styles = StyleSheet.create({
     },
     connectionInfo: {
         flex: 1,
-    },
-    statusIndicator: {
-        flexDirection: 'row',
-        alignItems: 'center',
-        marginBottom: 4,
+        marginRight: 12,
     },
     connectedDot: {
         width: 8,
@@ -39,14 +37,15 @@ export const styles = StyleSheet.create({
     },
     connectionText: {
         fontSize: 14,
-        fontWeight: '600',
-        color: '#28a745',
+        fontWeight: '700',
+        color: '#27ae60',
+        flexShrink: 1,
     },
     deviceName: {
         fontSize: 16,
         fontWeight: '500',
         color: '#2c3e50',
-        marginLeft: 16, // Para alinear con el texto de arriba considerando el dot
+        marginLeft: 16,
     },
     manageButton: {
         padding: 8,
@@ -315,19 +314,30 @@ export const styles = StyleSheet.create({
     },
 
     deviceInfoSection: {
+        padding: 20,
+        borderBottomWidth: 1,
+        borderBottomColor: '#f0f0f0',
+        backgroundColor: '#f8f9fa'
+    },
+    statusIndicator: {
+        flexDirection: 'row',
         alignItems: 'center',
-        paddingVertical: 20,
+        marginBottom: 6,
+        flexWrap: 'wrap',
     },
     deviceNameLarge: {
         fontSize: 20,
-        fontWeight: '600',
-        color: '#2c3e50',
-        marginTop: 8,
-        marginBottom: 4,
+        fontWeight: 'bold',
+        color: '#000',
+        marginBottom: 6,
+        textAlign: 'center',
+        paddingHorizontal: 10,
     },
     connectionType: {
         fontSize: 14,
         color: '#6c757d',
+        fontWeight: '500',
+        textAlign: 'center',
     },
     disconnectButton: {
         backgroundColor: '#dc3545',
@@ -340,5 +350,42 @@ export const styles = StyleSheet.create({
         color: '#ffffff',
         fontWeight: '600',
         fontSize: 16,
+    },
+    disconnectSubtitle: {
+        color: '#ff3b30',
+        opacity: 0.8,
+    },
+    managementOptions: {
+        maxHeight: 300,
+    },
+    managementOption: {
+        flexDirection: 'row',
+        alignItems: 'center',
+        paddingVertical: 12,
+        paddingHorizontal: 16,
+        borderBottomColor: '#f8f9fa',
+    },
+    managementOptionIcon: {
+        fontSize: 20,
+        marginRight: 12,
+        width: 24,
+    },
+    managementOptionText: {
+        flex: 1,
+    },
+    managementOptionTitle: {
+        fontSize: 16,
+        fontWeight: '500',
+        color: '#000',
+        marginBottom: 2,
+    },
+    managementOptionSubtitle: {
+        fontSize: 14,
+        color: '#666',
+    },
+    separator: {
+        height: 1,
+        backgroundColor: '#f0f0f0',
+        marginVertical: 8,
     },
 });

@@ -7,10 +7,11 @@ import {
     FlatList,
     Alert,
     ActivityIndicator,
-    ScrollView,
     StyleSheet
 } from 'react-native';
 import { useBluetoothContext } from '@/contexts/BluetoothContext';
+import BluetoothConfigModal from './BluetoothConfigModal';
+import DeviceManagementModal from "@/components/Connection/DeviceManagementModal";
 
 interface BluetoothConnectionProps {
     visible: boolean;
@@ -27,17 +28,18 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         devices,
         connectedDevice,
         isScanning,
-        bluetoothEnabled,
         scanDevices,
         stopScan,
-        connectToDevice,
         disconnectDevice,
+        connectToDevice,
+        showConfigModal,
+        setShowConfigModal,
+        setSelectedDeviceForConfig,
     } = useBluetoothContext();
-
-    const [showManagementModal, setShowManagementModal] = useState(false);
     const [hasScanned, setHasScanned] = useState(false);
+    const [showDeviceManagement, setShowDeviceManagement] = useState(false);
 
-    // Iniciar escaneo de forma automática al empezar
+    // Iniciar escaneo automáticmente
     useEffect(() => {
         if (visible && !connectedDevice && !hasScanned) {
             handleScanDevices();
@@ -49,6 +51,12 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
             }
         };
     }, [visible]);
+
+    const handleOpenAdvancedConfig = () => {
+        setSelectedDeviceForConfig(connectedDevice?.id || null);
+        setShowConfigModal(true);
+        setShowDeviceManagement(false);
+    };
 
     const handleScanDevices = async () => {
         try {
@@ -84,38 +92,27 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         onClose();
     };
 
-    const handleDisconnect = async () => {
-        try {
-            await disconnectDevice();
-            setShowManagementModal(false);
-            Alert.alert('📴 Desconectado', 'Dispositivo desconectado.');
-        } catch (error: any) {
-            Alert.alert('Error', error.message);
-        }
-    };
 
-    const handleRenameDevice = () => {
-        // queda implementar lógica para renombrar dispositivo
-        Alert.alert('Renombrar', 'Funcionalidad en desarrollo');
-    };
 
-    const handleDeviceInfo = () => {
-        // Mostrar información del dispositivo
-        Alert.alert(
-            'Información del Dispositivo',
-            `Nombre: ${connectedDevice?.name}\nID: ${connectedDevice?.id}\nEstado: Conectado`
-        );
-    };
-
-    if (connectedDevice && visible) {
+    const renderConnectedState = () => {
         return (
             <Modal
-                visible={visible}
+                visible={visible && !!connectedDevice}
                 animationType="slide"
                 presentationStyle="pageSheet"
                 onRequestClose={handleClose}
             >
-                <View style={styles.container}>
+                <View style={styles.connectedContainer}>
+                    <View style={styles.modalHeader}>
+                        <Text style={styles.modalTitle}>Dispositivo Conectado</Text>
+                        <TouchableOpacity
+                            style={styles.closeButton}
+                            onPress={handleClose}
+                        >
+                            <Text style={styles.closeButtonText}>✕</Text>
+                        </TouchableOpacity>
+                    </View>
+
                     {/* Estado de conexión */}
                     <View style={styles.connectionStatus}>
                         <View style={styles.connectionInfo}>
@@ -124,113 +121,57 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                                 <Text style={styles.connectionStatusText}>Conectado</Text>
                             </View>
                             <Text style={styles.deviceName} numberOfLines={1}>
-                                {connectedDevice.name}
+                                {connectedDevice?.name}
+                            </Text>
+                            <Text style={styles.deviceId}>
+                                ID: {connectedDevice?.id}
                             </Text>
                         </View>
+
+                        {/* BOTÓN PARA GESTIÓN*/}
                         <TouchableOpacity
                             style={styles.manageButton}
-                            onPress={() => setShowManagementModal(true)}
+                            onPress={() => setShowDeviceManagement(true)}
                         >
                             <Text style={styles.manageButtonText}>⋯</Text>
                         </TouchableOpacity>
                     </View>
-                </View>
 
-                {/* Modal de Gestión del Dispositivo */}
-                <Modal
-                    visible={showManagementModal}
-                    animationType="fade"
-                    transparent={true}
-                    onRequestClose={() => {
-                        setShowManagementModal(false);
-                    }}
-                >
-                    <View style={styles.managementOverlay}>
-                        <View style={styles.managementModal}>
-                            <View style={styles.managementHeader}>
-                                <Text style={styles.managementTitle}>Gestionar Dispositivo</Text>
-                                <TouchableOpacity
-                                    style={styles.managementCloseButton}
-                                    onPress={() => setShowManagementModal(false)}
-                                >
-                                    <Text style={styles.managementCloseText}>✕</Text>
-                                </TouchableOpacity>
-                            </View>
+                    <View style={styles.connectedActions}>
+                        <TouchableOpacity
+                            style={styles.actionButton}
+                            onPress={() => {
+                                // Aquí podrías agregar alguna acción específica
+                                Alert.alert('Acción', 'Funcionalidad en desarrollo');
+                            }}
+                        >
+                            <Text style={styles.actionButtonText}>Probar Comando</Text>
+                        </TouchableOpacity>
 
-                            <View style={styles.deviceSummary}>
-                                <View style={styles.deviceStatus}>
-                                    <View style={styles.connectedDotLarge}/>
-                                    <Text style={styles.deviceStatusText}>Conectado</Text>
-                                </View>
-                                <Text style={styles.managementDeviceName}>{connectedDevice?.name}</Text>
-                                <Text style={styles.managementDeviceId}>{connectedDevice?.id}</Text>
-                            </View>
-
-                            <ScrollView style={styles.managementOptions}>
-                                <TouchableOpacity
-                                    style={styles.managementOption}
-                                    onPress={handleDeviceInfo}
-                                >
-                                    <Text style={styles.managementOptionIcon}>ℹ️</Text>
-                                    <View style={styles.managementOptionText}>
-                                        <Text style={styles.managementOptionTitle}>Información</Text>
-                                        <Text style={styles.managementOptionSubtitle}>Ver detalles del
-                                            dispositivo</Text>
-                                    </View>
-                                </TouchableOpacity>
-
-                                <TouchableOpacity
-                                    style={styles.managementOption}
-                                    onPress={handleRenameDevice}
-                                >
-                                    <Text style={styles.managementOptionIcon}>✏️</Text>
-                                    <View style={styles.managementOptionText}>
-                                        <Text style={styles.managementOptionTitle}>Renombrar</Text>
-                                        <Text style={styles.managementOptionSubtitle}>Cambiar nombre del
-                                            dispositivo</Text>
-                                    </View>
-                                </TouchableOpacity>
-
-                                <View style={styles.separator}/>
-
-                                <TouchableOpacity
-                                    style={[styles.managementOption, styles.disconnectOption]}
-                                    onPress={() => {
-                                        setShowManagementModal(false);
-                                        setTimeout(() => {
-                                            Alert.alert(
-                                                'Desconectar Dispositivo',
-                                                '¿Estás seguro de que quieres desconectar el dispositivo?',
-                                                [
-                                                    {text: 'Cancelar', style: 'cancel'},
-                                                    {
-                                                        text: 'Desconectar',
-                                                        style: 'destructive',
-                                                        onPress: handleDisconnect
-                                                    },
-                                                ]
-                                            );
-                                        }, 300);
-                                    }}
-                                >
-                                    <Text style={[styles.managementOptionIcon, styles.disconnectIcon]}>📴</Text>
-                                    <View style={styles.managementOptionText}>
-                                        <Text style={[styles.managementOptionTitle, styles.disconnectTitle]}>
-                                            Desconectar
-                                        </Text>
-                                        <Text style={[styles.managementOptionSubtitle, styles.disconnectSubtitle]}>
-                                            Cerrar conexión con el dispositivo
-                                        </Text>
-                                    </View>
-                                </TouchableOpacity>
-                            </ScrollView>
-                        </View>
+                        <TouchableOpacity
+                            style={[styles.actionButton, styles.disconnectButton]}
+                            onPress={async () => {
+                                try {
+                                    await disconnectDevice();
+                                    onClose();
+                                    Alert.alert('Desconectado', 'Dispositivo desconectado correctamente.');
+                                } catch (error: any) {
+                                    Alert.alert('Error', error.message);
+                                }
+                            }}
+                        >
+                            <Text style={[styles.actionButtonText, styles.disconnectButtonText]}>
+                                Desconectar
+                            </Text>
+                        </TouchableOpacity>
                     </View>
-                </Modal>
+                </View>
             </Modal>
         );
-    } else {
-        // Modal principal de búsqueda de dispositivos
+    };
+
+    // Modal de búsqueda (cuando NO hay dispositivo conectado)
+    const renderSearchState = () => {
         return (
             <Modal
                 visible={visible && !connectedDevice}
@@ -320,14 +261,61 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                 </View>
             </Modal>
         );
-    }
+    };
+
+    return (
+        <>
+            {renderSearchState()}
+            {renderConnectedState()}
+
+            {/* Modal de Gestión del Dispositivo */}
+            <DeviceManagementModal
+                visible={showDeviceManagement}
+                onClose={() => setShowDeviceManagement(false)}
+                onOpenAdvancedConfig={handleOpenAdvancedConfig}
+            />
+
+            {/* Modal de Configuración Avanzada - ESTE DEBE ESTAR EN EL NIVEL MÁS ALTO */}
+            <BluetoothConfigModal
+                visible={showConfigModal}
+                onClose={() => setShowConfigModal(false)}
+                selectedDeviceId={connectedDevice?.id || undefined}
+            />
+        </>
+    );
 };
+
 
 
 const styles =  StyleSheet.create({
     container: {
         marginVertical: 8,
         marginHorizontal: -150,
+    },
+    connectedContainer: {
+        flex: 1,
+        backgroundColor: '#fff',
+    },
+    connectedActions: {
+        padding: 20,
+        gap: 12,
+    },
+    actionButton: {
+        backgroundColor: '#007AFF',
+        padding: 16,
+        borderRadius: 8,
+        alignItems: 'center',
+    },
+    actionButtonText: {
+        color: '#fff',
+        fontWeight: '600',
+        fontSize: 16,
+    },
+    disconnectButton: {
+        backgroundColor: '#dc3545',
+    },
+    disconnectButtonText: {
+        color: '#fff',
     },
     // Estado de conexión
     connectionStatus: {

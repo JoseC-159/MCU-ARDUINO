@@ -8,9 +8,6 @@ export interface BluetoothDevice {
     isConnected?: boolean;
 }
 
-const ARDUINO_SERVICE_UUID = '12345678-1234-1234-1234-123456789012';
-const ARDUINO_CHARACTERISTIC_UUID = '12345678-1234-1234-1234-123456789013';
-
 export const useBluetooth = () => {
     const [devices, setDevices] = useState<BluetoothDevice[]>([]);
     const [connectedDevice, setConnectedDevice] = useState<BluetoothDevice | null>(null);
