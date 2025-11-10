@@ -1,5 +1,5 @@
 import React, { createContext, useContext, ReactNode, useState } from 'react';
-import { useBluetooth } from '@/hooks/useBluetoothTest';
+import { useBluetooth } from '@/hooks/useBluetooth';
 
 export interface BluetoothConfig {
     serviceUUID: string;
@@ -9,7 +9,6 @@ export interface BluetoothConfig {
 }
 
 interface BluetoothContextType {
-    // Estado del hook existente (useBluetoothTest)
     devices: any[];
     connectedDevice: any;
     isScanning: boolean;
@@ -20,12 +19,12 @@ interface BluetoothContextType {
     disconnectDevice: () => Promise<void>;
     sendCommand: (command: string) => Promise<{ status: string; command: string }>;
 
-    // NUEVO: Configuración avanzada
+    // Configuración avanzada
     bluetoothConfig: BluetoothConfig;
     updateBluetoothConfig: (config: Partial<BluetoothConfig>) => void;
     testConnection: (deviceId: string, config?: BluetoothConfig) => Promise<boolean>;
 
-    // NUEVO: Estado para modales
+    // Estado para modales
     showConfigModal: boolean;
     setShowConfigModal: (show: boolean) => void;
     selectedDeviceForConfig: string | null;

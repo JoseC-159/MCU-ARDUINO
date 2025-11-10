@@ -1,6 +1,4 @@
-import { StyleSheet, Dimensions } from 'react-native';
-
-const { width } = Dimensions.get('window');
+import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
     safeArea: {
@@ -172,3 +170,5 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
     },
 });
+
+export default styles;

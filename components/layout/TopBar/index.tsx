@@ -11,6 +11,7 @@
         onNotificationsPress: () => void;
         onProfilePress: () => void;
         onAboutPress: () => void;
+        onHelpPress: () => void;
         onLogoutPress: () => void;
     }
 
@@ -21,6 +22,7 @@
                                                onNotificationsPress,
                                                onProfilePress,
                                                onAboutPress,
+                                               onHelpPress,
                                                onLogoutPress,
                                            }) => {
         const [menuVisible, setMenuVisible] = useState(false);
@@ -81,6 +83,7 @@
                         userEmail={userEmail}
                         onProfilePress={onProfilePress}
                         onAboutPress={onAboutPress}
+                        onHelpPress={onHelpPress}
                         onLogoutPress={onLogoutPress}
                     />
 

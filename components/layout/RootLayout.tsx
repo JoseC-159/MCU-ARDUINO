@@ -46,6 +46,10 @@ const RootLayout: React.FC<RootLayoutProps> = ({
         navigation.navigate('About' as never);
     };
 
+    const handleHelpPress = () => {
+        navigation.navigate('Help' as never);
+    };
+
     const handleLogoutPress = async () => {
         try {
             await logout();
@@ -66,13 +70,14 @@ const RootLayout: React.FC<RootLayoutProps> = ({
                 paddingRight: insets.right,
             }
         ]}>
-            {/* TopBar Fija */}
+            {/* TopBar */}
             <TopBar
                 userName={userData?.name || 'Invitado'}
                 unreadNotificationsCount={unreadCount}
                 onNotificationsPress={handleNotificationsPress}
                 onProfilePress={handleProfilePress}
                 onAboutPress={handleAboutPress}
+                onHelpPress={handleHelpPress}
                 onLogoutPress={handleLogoutPress}
             />
 
@@ -81,7 +86,7 @@ const RootLayout: React.FC<RootLayoutProps> = ({
                 {children}
             </View>
 
-            {/* BottomBar Fija */}
+            {/* BottomBar */}
             <BottomBar
                 currentScreen={currentScreen}
                 onHomePress={() => navigation.navigate('MainMenu' as never)}

@@ -632,3 +632,146 @@ MCU-ARDUINO
 └─ tsconfig.json
 
 ```
+```
+MCU-ARDUINO
+├─ .cursor
+│  └─ mcp.json
+├─ .firebaserc
+├─ app
+│  ├─ AboutScreen.tsx
+│  ├─ HelpScreen.tsx
+│  ├─ MainMenuScreen.tsx
+│  ├─ ProfileScreen.tsx
+│  ├─ src
+│  │  ├─ About
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Help
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Login
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ MainMenu
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Profile
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ Register
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  └─ StatusMenu
+│  │     ├─ index.tsx
+│  │     └─ styles.ts
+│  ├─ StatusMenuScreen.tsx
+│  └─ _layout.tsx
+├─ app.json
+├─ assets
+│  ├─ ExampleImages
+│  │  ├─ android-icon-background.png
+│  │  ├─ android-icon-foreground.png
+│  │  ├─ android-icon-monochrome.png
+│  │  ├─ favicon.png
+│  │  ├─ icon.png
+│  │  ├─ mcu-icon.png
+│  │  ├─ partial-react-logo.png
+│  │  ├─ react-logo.png
+│  │  ├─ react-logo@2x.png
+│  │  ├─ react-logo@3x.png
+│  │  └─ splash-icon.png
+│  └─ icons
+│     ├─ ac.png
+│     ├─ auto-icon.png
+│     ├─ doors.png
+│     ├─ engine.png
+│     ├─ home.png
+│     ├─ lights.png
+│     ├─ menu.png
+│     ├─ notifications.png
+│     ├─ Radio.jpg
+│     ├─ Radio.png
+│     ├─ status.png
+│     ├─ user-icon.png
+│     └─ windows.png
+├─ components
+│  ├─ arduino
+│  │  ├─ Controlbutton
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  └─ MaintenanceProgressBar
+│  │     └─ index.tsx
+│  ├─ Connection
+│  │  ├─ BluetoothConfigModal.tsx
+│  │  ├─ BluetoothConnection.tsx
+│  │  ├─ ConnectionMethodModal.tsx
+│  │  ├─ connectionStatus.tsx
+│  │  ├─ DeviceManagementModal.tsx
+│  │  ├─ styles.ts
+│  │  ├─ WifiConnection.tsx
+│  │  └─ WifiStyles.ts
+│  ├─ layout
+│  │  ├─ BottomBar
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ MenuBar
+│  │  │  ├─ index.tsx
+│  │  │  └─ styles.ts
+│  │  ├─ notifications
+│  │  │  ├─ NotificationBadge
+│  │  │  │  ├─ index.tsx
+│  │  │  │  └─ styles.ts
+│  │  │  └─ NotificationCenter
+│  │  │     ├─ index.tsx
+│  │  │     └─ styles.ts
+│  │  ├─ RootLayout.tsx
+│  │  └─ TopBar
+│  │     ├─ index.tsx
+│  │     └─ styles.ts
+│  └─ Profile
+│     ├─ AddVehicleModal.tsx
+│     ├─ AssociateModuleModal.tsx
+│     ├─ modalStyles.ts
+│     ├─ VehicleCard.tsx
+│     └─ vehicleCardStyles.ts
+├─ config
+│  └─ firebase.ts
+├─ contexts
+│  ├─ AuthContext.tsx
+│  ├─ BluetoothContext.tsx
+│  └─ NotificationContext.tsx
+├─ eslint.config.js
+├─ firebase.json
+├─ firestore.indexes.json
+├─ firestore.rules
+├─ functions
+│  ├─ eslint.config.js
+│  ├─ lib
+│  │  ├─ bigquery.js
+│  │  ├─ bigquery.js.map
+│  │  ├─ index.js
+│  │  └─ index.js.map
+│  ├─ package-lock.json
+│  ├─ package.json
+│  ├─ src
+│  │  ├─ bigquery.ts
+│  │  └─ index.ts
+│  ├─ tsconfig.dev.json
+│  └─ tsconfig.json
+├─ hooks
+│  ├─ useAuth.ts
+│  ├─ useBluetooth.ts
+│  ├─ useBluetoothTest.ts
+│  ├─ useConnectionManager.ts
+│  ├─ useMaintenanceData.ts
+│  ├─ useNotification.ts
+│  ├─ useVehicleData.ts
+│  └─ useWifi.ts
+├─ navigation
+│  └─ AppNavigator.tsx
+├─ package-lock.json
+├─ package.json
+├─ README.md
+└─ tsconfig.json
+
+```

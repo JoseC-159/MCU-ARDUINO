@@ -4,6 +4,7 @@ import { createStackNavigator } from '@react-navigation/stack';
 import MainMenuScreen from '../app/MainMenuScreen';
 import StatusMenuScreen from '../app/StatusMenuScreen';
 import AboutScreen from '../app/AboutScreen';
+import HelpScreen from '../app/HelpScreen';
 import ProfileScreen from "@/app/ProfileScreen";
 import Login from '@/app/src/Login';
 import Register from '@/app/src/Register';
@@ -25,7 +26,7 @@ const useAuth = () => {
             setIsLoading(false);
         });
 
-        return unsubscribe; // Cleanup al desmontar
+        return unsubscribe;
     }, []);
 
     return {user, isLoading};
@@ -43,6 +44,7 @@ const TabNavigator = () => {
                 <Tab.Screen name="StatusMenu" component={StatusMenuScreen} />
                 <Tab.Screen name="About" component={AboutScreen} />
                 <Tab.Screen name="Profile" component={ProfileScreen} />
+                <Tab.Screen name="Help" component={HelpScreen} />
             </Tab.Navigator>
     );
 };

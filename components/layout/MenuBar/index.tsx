@@ -20,6 +20,7 @@ interface MenuBarProps {
     userEmail?: string;
     onProfilePress: () => void;
     onAboutPress: () => void;
+    onHelpPress: () => void;
     onLogoutPress: () => void;
 }
 
@@ -30,6 +31,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                                              userEmail,
                                              onProfilePress,
                                              onAboutPress,
+                                             onHelpPress,
                                              onLogoutPress,
                                          }) => {
     const insets = useSafeAreaInsets();
@@ -59,7 +61,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                     id: 'help',
                     title: 'Ayuda y Soporte',
                     icon: '❓',
-                    onPress: () => console.log('Ayuda presionado'),
+                    onPress: onHelpPress,
                 },
             ],
         },
@@ -143,7 +145,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
                     {/* Footer */}
                     <View style={styles.footer}>
-                        <Text style={styles.versionText}>MCU v1.3.0</Text>
+                        <Text style={styles.versionText}>MCU v1.4.0</Text>
                     </View>
                 </View>
             </TouchableOpacity>

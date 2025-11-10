@@ -1,6 +1,4 @@
-import {StyleSheet, Dimensions} from "react-native";
-
-const { width } = Dimensions.get('window');
+import {StyleSheet} from "react-native";
 
 export const styles = StyleSheet.create({
     // Estado: Conectado
@@ -229,7 +227,7 @@ export const styles = StyleSheet.create({
         fontSize: 16,
     },
 
-    // Estilos para Bluetooth Connection (mantén los que ya tienes)
+    // Estilos para Bluetooth Connection
     scanningContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -389,3 +387,5 @@ export const styles = StyleSheet.create({
         marginVertical: 8,
     },
 });
+
+export default styles;

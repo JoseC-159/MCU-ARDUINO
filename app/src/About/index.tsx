@@ -1,8 +1,14 @@
 import React from 'react';
-import { View, ScrollView, Text, Image } from 'react-native';
+import {View, ScrollView, Text, Image, TouchableOpacity} from 'react-native';
 import { styles } from './styles';
+import { useNavigation } from 'expo-router';
 
 const AboutScreen: React.FC = () => {
+    const navigation = useNavigation();
+
+    const handleHelpPress = () =>{
+        navigation.navigate('Help' as never);
+    }
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
@@ -12,7 +18,7 @@ const AboutScreen: React.FC = () => {
                     style={styles.logo}
                 />
                 <Text style={styles.title}>MCU - Mobile Control Unit</Text>
-                <Text style={styles.version}>Versión 1.3.0</Text>
+                <Text style={styles.version}>Versión 1.4.0</Text>
             </View>
 
             <View style={styles.section}>
@@ -132,7 +138,10 @@ const AboutScreen: React.FC = () => {
                 <Text style={styles.sectionText}>
                     ¿Necesitas ayuda con la configuración? ¿Tienes sugerencias para mejorar la app?
                 </Text>
-            </View>
+                <TouchableOpacity onPress={handleHelpPress}>
+                    <Text>Presiona aquí</Text>
+                </TouchableOpacity>
+                </View>
 
             <View style={styles.footer}>
                 <Text style={styles.footerText}>

@@ -7,7 +7,7 @@ export interface BluetoothDevice {
     isConnected?: boolean;
 }
 
-// Simulador de dispositivos BLE
+// Simulador de dispositivos BLE (SOLO PARA PRUEBAS)
 const SIMULATED_DEVICES: BluetoothDevice[] = [
     {
         id: 'arduino-esp32-001',
