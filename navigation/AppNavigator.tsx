@@ -54,6 +54,7 @@ const AuthNavigator = () => {
         <Stack.Navigator
             screenOptions={{
                 headerShown: false,
+                initialRouteName: 'Login'
             }}
         >
             <Stack.Screen name="Login" component={Login} />

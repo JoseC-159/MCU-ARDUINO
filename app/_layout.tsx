@@ -6,6 +6,7 @@ import { Platform } from 'react-native';
 import { useEffect } from 'react';
 import {BluetoothProvider} from "@/contexts/BluetoothContext";
 import {AuthProvider} from "@/contexts/AuthContext";
+import { Stack } from 'expo-router';
 
 export default function RootLayout() {
     useEffect(() => {

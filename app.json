@@ -1,11 +1,11 @@
 {
   "expo": {
-    "name": "MCU-ARDUINO",
-    "slug": "MCU-ARDUINO",
-    "version": "1.2.0",
+    "name": "MCU",
+    "slug": "MCU",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/ExampleImages/icon.png",
-    "scheme": "mcuarduino",
+    "scheme": "mcu",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
@@ -36,17 +36,22 @@
           "backgroundColor": "#ffffff",
           "dark": {
             "backgroundColor": "#000000"
-          }
+          },
+          "root": ".",
+          "origin": "mcu://"
         }
       ],
-      "expo-web-browser",
-      "expo-font",
-      "expo-ble",
-      "react-native-ble-plx"
+      "expo-font"
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "b0352b85-a2e3-4f3b-b3da-66947ea5dfa0"
+      }
     }
   }
 }
