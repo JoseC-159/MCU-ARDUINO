@@ -1,7 +1,7 @@
 import {StyleSheet} from "react-native";
 
 export const styles = StyleSheet.create({
-    // Estado: Conectado
+    // Estilos para connectionStatus:Conectado
     connectedContainer: {
         flexDirection: 'row',
         alignItems: 'center',
@@ -55,14 +55,14 @@ export const styles = StyleSheet.create({
         fontWeight: 'bold',
     },
 
-    // Estado: Desconectado
+    // Estilos para connectionStatus: Desconectado
     connectButton: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'space-between',
         backgroundColor: '#ffffff',
         borderWidth: 2,
-        borderColor: '#007AFF',
+        borderColor: '#2c3e50',
         borderRadius: 12,
         paddingHorizontal: 16,
         paddingVertical: 14,
@@ -79,11 +79,12 @@ export const styles = StyleSheet.create({
     connectButtonText: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#007AFF',
+        color: '#2c3e50',
         marginRight: 16,
+        marginTop: -5,
     },
     arrowContainer: {
-        backgroundColor: '#007AFF',
+        backgroundColor: '#2c3e50',
         borderRadius: 12,
         width: 24,
         height: 24,
@@ -94,10 +95,11 @@ export const styles = StyleSheet.create({
         fontSize: 16,
         color: '#ffffff',
         fontWeight: 'bold',
-        marginTop: -1,
+        marginTop: -5,
+        marginLeft: 1,
     },
 
-    // Modal de selección de método
+    // Estilos para ConnectionMethodModal
     overlay: {
         flex: 1,
         backgroundColor: 'rgba(0, 0, 0, 0.5)',
@@ -125,6 +127,7 @@ export const styles = StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         marginBottom: 20,
+        backgroundColor: '#2c3e50',
     },
     modalTitle: {
         fontSize: 18,
@@ -185,7 +188,7 @@ export const styles = StyleSheet.create({
         fontSize: 16,
     },
 
-    // Estilos para WiFi Connection
+    // Estilos para WiFiConnection
     wifiForm: {
         paddingVertical: 10,
     },
@@ -227,12 +230,13 @@ export const styles = StyleSheet.create({
         fontSize: 16,
     },
 
-    // Estilos para Bluetooth Connection
+    // Estilos para BluetoothConnection
     scanningContainer: {
         flexDirection: 'row',
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
+        backgroundColor: '#f8f9fa',
     },
     scanningText: {
         marginLeft: 8,

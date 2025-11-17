@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     container: {
         flex: 1,
@@ -34,7 +34,8 @@ export const styles = StyleSheet.create({
         fontSize: 16,
         color: '#e74c3c',
         textAlign: 'center',
-        marginBottom: 8,
+        marginTop: 8,
+        marginBottom: 5,
     },
     retryText: {
         fontSize: 14,

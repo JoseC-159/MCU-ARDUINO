@@ -88,7 +88,7 @@ const Help: React.FC = () => {
                         </Text>
 
                         <TouchableOpacity style={styles.contactButton} onPress={handleEmailPress}>
-                            <Text style={styles.contactButtonText}>📧 Contactar por Email</Text>
+                            <Text style={styles.contactButtonText}>Contactar por Email</Text>
                         </TouchableOpacity>
 
                         <View style={styles.contactInfo}>

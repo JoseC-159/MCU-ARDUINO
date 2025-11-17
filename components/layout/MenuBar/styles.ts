@@ -20,13 +20,16 @@ export const styles = StyleSheet.create({
         shadowOpacity: 0.3,
         shadowRadius: 12,
         elevation: 8,
+        borderWidth: 2,
+        borderColor: '#000',
     },
     userSection: {
         flexDirection: 'row',
         alignItems: 'center',
         padding: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#f0f0f0',
+        backgroundColor: '#2c3e50',
+        borderTopLeftRadius: 8,
+        borderTopRightRadius: 8,
     },
     userAvatar: {
         width: 40,
@@ -48,7 +51,7 @@ export const styles = StyleSheet.create({
     userName: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#2c3e50',
+        color: 'white',
     },
     userEmail: {
         fontSize: 14,
@@ -60,6 +63,8 @@ export const styles = StyleSheet.create({
     },
     section: {
         marginBottom: 8,
+        borderBottomWidth: 1,
+        borderColor: '#e8e8e8',
     },
     sectionTitle: {
         fontSize: 12,
@@ -96,6 +101,7 @@ export const styles = StyleSheet.create({
         borderTopWidth: 1,
         borderTopColor: '#f0f0f0',
         alignItems: 'center',
+        backgroundColor: '#dfe0e1',
     },
     versionText: {
         fontSize: 12,

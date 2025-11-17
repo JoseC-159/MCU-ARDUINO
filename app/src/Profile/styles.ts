@@ -1,9 +1,10 @@
 import { StyleSheet } from 'react-native';
+import {profileStyles} from "@/components/Profile/modalStyles";
 
 export const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     container: {
         flex: 1,
@@ -43,7 +44,7 @@ export const styles = StyleSheet.create({
         width: 60,
         height: 60,
         borderRadius: 30,
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         marginRight: 15,
     },
     userInfo: {
@@ -106,10 +107,11 @@ export const styles = StyleSheet.create({
         marginBottom: 15,
     },
     addButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         paddingHorizontal: 15,
         paddingVertical: 8,
         borderRadius: 8,
+        marginBottom: 14,
     },
     addButtonText: {
         color: '#fff',
@@ -135,7 +137,7 @@ export const styles = StyleSheet.create({
         textAlign: 'center',
     },
     addFirstVehicleButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         paddingHorizontal: 20,
         paddingVertical: 12,
         borderRadius: 8,
@@ -169,6 +171,9 @@ export const styles = StyleSheet.create({
         color: '#2c3e50',
         textAlign: 'center',
     },
+    phoneContainer: profileStyles.phoneContainer,
+    editPhoneButton: profileStyles.editPhoneButton,
+    editPhoneText: profileStyles.editPhoneText,
 });
 
 export default styles;

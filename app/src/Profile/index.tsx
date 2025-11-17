@@ -15,76 +15,43 @@ import { styles } from './styles';
 import VehicleCard from '@/components/Profile/VehicleCard';
 import AddVehicleModal from '@/components/Profile/AddVehicleModal';
 import AssociateModuleModal from '@/components/Profile/AssociateModuleModal';
-
-interface Vehicle {
-    id: string;
-    name: string;
-    model: string;
-    year: string;
-    arduinoModule?: string;
-    isDefault: boolean;
-}
-
-interface CreateVehicleData {
-    name: string;
-    model: string;
-    year: string;
-}
-
-interface Vehicle extends CreateVehicleData {
-    id: string;
-    arduinoModule?: string;
-    isDefault: boolean;
-}
+import EditPhoneModal from '@/components/Profile/EditPhoneModal';
+import { vehicleService, Vehicle, CreateVehicleData } from '@/services/vehicleService';
+import { profileStyles } from '@/components/Profile/modalStyles';
 
 const Profile: React.FC = () => {
-    const { userData, isAuthenticated } = useAuthContext();
+    const { userData, isAuthenticated, updateUserPhone } = useAuthContext();
     const { connectedDevice, connectionType } = useConnectionManager();
 
     const [vehicles, setVehicles] = useState<Vehicle[]>([]);
     const [loading, setLoading] = useState(true);
     const [isAddVehicleModalVisible, setAddVehicleModalVisible] = useState(false);
     const [isAssociateModalVisible, setAssociateModalVisible] = useState(false);
+    const [isEditPhoneModalVisible, setEditPhoneModalVisible] = useState(false);
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [availableModules, setAvailableModules] = useState<string[]>([]);
 
     // Cargar vehículos del usuario (simulación)
     useEffect(() => {
         const loadUserVehicles = async () => {
-            setLoading(true);
-            try {
-                // En una app real, esto vendría de tu base de datos
-                const userVehicles: Vehicle[] = [
-                    {
-                        id: '1',
-                        name: 'Auto Personal',
-                        model: 'Toyota Corolla',
-                        year: '2022',
-                        arduinoModule: 'ARDUINO-001',
-                        isDefault: true
-                    },
-                    {
-                        id: '2',
-                        name: 'Auto de Trabajo',
-                        model: 'Honda Civic',
-                        year: '2020',
-                        arduinoModule: '',
-                        isDefault: false
-                    }
-                ];
-                setVehicles(userVehicles);
-            } catch (error) {
-                console.error('Error loading vehicles:', error);
-                Alert.alert('Error', 'No se pudieron cargar los vehículos');
-            } finally {
-                setLoading(false);
-            }
+          if (!userData?.uid) return;
+
+          setLoading(true);
+          try {
+            const userVehicles = await vehicleService.getUserVehicles(userData.uid);
+            setVehicles(userVehicles);
+          } catch (error) {
+            console.error('Error loading vehicles:', error);
+            Alert.alert('Error', 'No se pudieron cargar los vehículos');
+          } finally {
+            setLoading(false);
+          }
         };
 
-        if (isAuthenticated) {
-            loadUserVehicles();
+        if (isAuthenticated && userData?.uid) {
+          loadUserVehicles();
         }
-    }, [isAuthenticated]);
+    }, [isAuthenticated, userData?.uid]);
 
     // Detectar módulos disponibles cuando se conecta un dispositivo
     useEffect(() => {
@@ -114,32 +81,45 @@ const Profile: React.FC = () => {
         }
     }, [connectedDevice, connectionType, vehicles]);
 
-    const handleAddVehicle = (vehicleData: CreateVehicleData) => {
-        const newVehicle: Vehicle = {
-            ...vehicleData,
-            id: Date.now().toString(),
-            arduinoModule: '',
-            isDefault: vehicles.length === 0 // El primer vehículo será el predeterminado
-        };
-        setVehicles(prev => [...prev, newVehicle]);
-        setAddVehicleModalVisible(false);
-        Alert.alert('Éxito', 'Vehículo agregado correctamente');
+    const handleUpdatePhone = async (phone: string) => {
+        await updateUserPhone(phone);
     };
 
-    const handleAssociateModule = (vehicleId: string, moduleId: string) => {
-        setVehicles(prev =>
-            prev.map(vehicle =>
+    const handleAddVehicle = async (vehicleData: CreateVehicleData) => {
+        if (!userData?.uid) {
+          Alert.alert('Error', 'Usuario no autenticado');
+          return;
+        }
+
+        try {
+            const newVehicle= await vehicleService.createVehicle(vehicleData, userData.uid);
+            setVehicles(prev => [...prev, newVehicle]);
+            setAddVehicleModalVisible(false);
+            Alert.alert('Éxito', 'Vehículo agregado correctamente');
+        } catch (error: any) {
+          Alert.alert('Error', `No se pudo agregar el vehículo: ${error.message}`);
+        }
+    };
+
+    const handleAssociateModule = async (vehicleId: string, moduleId: string) => {
+        try {
+            await vehicleService.updateVehicle(vehicleId, { arduinoModule: moduleId });
+            setVehicles(prev =>
+                prev.map(vehicle =>
                 vehicle.id === vehicleId
                     ? { ...vehicle, arduinoModule: moduleId }
                     : vehicle
-            )
-        );
-        setAssociateModalVisible(false);
-        setAvailableModules(prev => prev.filter(id => id !== moduleId));
-        Alert.alert('Éxito', 'Módulo asociado correctamente al vehículo');
+                )
+            );
+            setAssociateModalVisible(false);
+            setAvailableModules(prev => prev.filter(id => id !== moduleId));
+            Alert.alert('Éxito', 'Módulo asociado correctamente al vehículo');
+        } catch (error: any) {
+            Alert.alert('Error', `No se pudo asociar el módulo: ${error.message}`);
+        }
     };
 
-    const handleRemoveVehicle = (vehicleId: string) => {
+    const handleRemoveVehicle = async (vehicleId: string) => {
         Alert.alert(
             'Eliminar Vehículo',
             '¿Estás seguro de que quieres eliminar este vehículo?',
@@ -148,22 +128,34 @@ const Profile: React.FC = () => {
                 {
                     text: 'Eliminar',
                     style: 'destructive',
-                    onPress: () => {
-                        setVehicles(prev => prev.filter(vehicle => vehicle.id !== vehicleId));
-                        Alert.alert('Éxito', 'Vehículo eliminado correctamente');
+                    onPress: async () => {
+                        try {
+                          await vehicleService.deleteVehicle(vehicleId);
+                          setVehicles(prev => prev.filter(vehicle => vehicle.id !== vehicleId));
+                          Alert.alert('Éxito', 'Vehículo eliminado correctamente');
+                        } catch (error: any) {
+                          Alert.alert('Error', `No se pudo eliminar el vehículo: ${error.message}`);
+                        }
                     }
                 }
             ]
         );
     };
 
-    const handleSetDefault = (vehicleId: string) => {
-        setVehicles(prev =>
-            prev.map(vehicle => ({
-                ...vehicle,
-                isDefault: vehicle.id === vehicleId
-            }))
-        );
+    const handleSetDefault = async (vehicleId: string) => {
+        if (!userData?.uid) return;
+
+        try {
+            await vehicleService.setDefaultVehicle(vehicleId, userData.uid);
+            setVehicles(prev =>
+                prev.map(vehicle => ({
+                  ...vehicle,
+                  isDefault: vehicle.id === vehicleId
+                }))
+            );
+        } catch (error: any) {
+            Alert.alert('Error', `No se pudo establecer como predeterminado: ${error.message}`);
+        }
     };
 
     if (!isAuthenticated) {
@@ -213,7 +205,17 @@ const Profile: React.FC = () => {
 
                             <View style={styles.infoItem}>
                                 <Text style={styles.infoLabel}>Teléfono:</Text>
-                                <Text style={styles.infoValue}>+1 234 567 8900</Text>
+                                <View style={styles.phoneContainer}>
+                                  <Text style={styles.infoValue}>
+                                    {userData?.phone || 'Sin Info.'}
+                                  </Text>
+                                  <TouchableOpacity
+                                    style={styles.editPhoneButton}
+                                    onPress={() => setEditPhoneModalVisible(true)}
+                                  >
+                                    <Text style={styles.editPhoneText}>Editar</Text>
+                                  </TouchableOpacity>
+                                </View>
                             </View>
 
                             <View style={styles.infoItem}>
@@ -299,6 +301,13 @@ const Profile: React.FC = () => {
                     availableModules={availableModules}
                     onAssociateModule={handleAssociateModule}
                     selectedVehicle={selectedVehicle}
+                />
+
+                <EditPhoneModal
+                  visible={isEditPhoneModalVisible}
+                  onClose={() => setEditPhoneModalVisible(false)}
+                  currentPhone={userData?.phone || ''}
+                  onUpdatePhone={handleUpdatePhone}
                 />
             </View>
         </SafeAreaView>

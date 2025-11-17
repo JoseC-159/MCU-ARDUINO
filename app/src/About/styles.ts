@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     content: {
         padding: 20,
@@ -24,6 +24,8 @@ export const styles = StyleSheet.create({
         width: 80,
         height: 80,
         marginBottom: 16,
+        backgroundColor: 'white',
+        color: 'white'
     },
     title: {
         fontSize: 24,
@@ -56,7 +58,7 @@ export const styles = StyleSheet.create({
     sectionSubtitle: {
         fontSize: 16,
         fontWeight: '600',
-        color: '#3498db',
+        color: '#2c3e50',
         marginTop: 16,
         marginBottom: 8,
     },
@@ -157,19 +159,17 @@ export const styles = StyleSheet.create({
         marginTop: 2,
     },
     contactButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         borderRadius: 10,
         padding: 16,
-        marginBottom: 12,
+        marginTop: 7,
+        marginBottom: 5,
         alignItems: 'center',
         shadowColor: '#000',
         shadowOffset: { width: 0, height: 2 },
         shadowOpacity: 0.1,
         shadowRadius: 4,
         elevation: 2,
-    },
-    websiteButton: {
-        backgroundColor: '#2c3e50',
     },
     contactButtonText: {
         color: 'white',
@@ -194,6 +194,9 @@ export const styles = StyleSheet.create({
         padding: 20,
         backgroundColor: 'white',
         borderRadius: 16,
+        shadowOffset: { width: 0, height: 2 },
+        shadowOpacity: 0.1,
+        shadowRadius: 6,
     },
     footerText: {
         fontSize: 14,

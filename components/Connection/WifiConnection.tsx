@@ -95,7 +95,7 @@ const WifiConnection: React.FC<WifiConnectionProps> = ({
 const styles = StyleSheet.create({
     modalContainer: {
         flex: 1,
-        backgroundColor: 'white',
+        backgroundColor: '#dfe0e1',
         padding: 20,
     },
     modalHeader: {
@@ -104,6 +104,7 @@ const styles = StyleSheet.create({
         alignItems: 'center',
         marginBottom: 30,
         paddingTop: 10,
+        backgroundColor: '#dfe0e1',
     },
     modalTitle: {
         fontSize: 20,
@@ -115,7 +116,7 @@ const styles = StyleSheet.create({
     },
     closeButtonText: {
         fontSize: 20,
-        color: '#7f8c8d',
+        color: '#2c3e50',
         fontWeight: 'bold',
     },
     wifiForm: {
@@ -130,7 +131,7 @@ const styles = StyleSheet.create({
     },
     textInput: {
         borderWidth: 1,
-        borderColor: '#ddd',
+        borderColor: '#2c3e50',
         borderRadius: 8,
         padding: 12,
         fontSize: 16,
@@ -144,7 +145,7 @@ const styles = StyleSheet.create({
         lineHeight: 20,
     },
     connectButton: {
-        backgroundColor: '#007AFF',
+        backgroundColor: '#2c3e50',
         borderRadius: 8,
         padding: 16,
         alignItems: 'center',

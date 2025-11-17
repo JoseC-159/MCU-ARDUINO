@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     safeArea: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     container: {
         flex: 1,
@@ -56,7 +56,7 @@ export const styles = StyleSheet.create({
         marginBottom: 20,
         paddingBottom: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#ecf0f1',
+        borderBottomColor: '#a5a1a1',
     },
     faqQuestion: {
         fontSize: 16,
@@ -71,6 +71,9 @@ export const styles = StyleSheet.create({
     },
     troubleshootingItem: {
         marginBottom: 16,
+        paddingBottom: 16,
+        borderBottomWidth: 1,
+        borderBottomColor: '#a5a1a1',
     },
     troubleshootingTitle: {
         fontSize: 14,
@@ -90,7 +93,7 @@ export const styles = StyleSheet.create({
         lineHeight: 20,
     },
     contactButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         padding: 16,
         borderRadius: 8,
         alignItems: 'center',
@@ -102,7 +105,7 @@ export const styles = StyleSheet.create({
         fontWeight: '600',
     },
     contactInfo: {
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
         padding: 12,
         borderRadius: 8,
     },

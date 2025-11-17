@@ -24,8 +24,8 @@ export const styles = StyleSheet.create({
         tintColor: '#ecf0f1',
     },
     iconLogo: {
-        width: 154,
-        height: 24,
+        width: 75,
+        height: 35,
         tintColor: '#ecf0f1',
     },
     iconButton: {

@@ -14,7 +14,7 @@ const AboutScreen: React.FC = () => {
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
             <View style={styles.header}>
                 <Image
-                    source={require('@/assets/ExampleImages/mcu-icon.png')}
+                    source={require('@/assets/icons/mcu-icon.png')}
                     style={styles.logo}
                 />
                 <Text style={styles.title}>MCU - Mobile Control Unit</Text>
@@ -57,7 +57,7 @@ const AboutScreen: React.FC = () => {
                     </Text>
                     <Text style={styles.statusFeatureItem}>
                         <Text style={styles.featureBold}>• Barras de Progreso Visuales:</Text> Representación gráfica del desgaste de componentes
-                    </Text>:
+                    </Text>
                     <Text style={styles.statusFeatureItem}>
                         <Text style={styles.featureBold}>• Recomendaciones del Fabricante:</Text> Intervalos basados en especificaciones oficiales
                     </Text>
@@ -138,8 +138,8 @@ const AboutScreen: React.FC = () => {
                 <Text style={styles.sectionText}>
                     ¿Necesitas ayuda con la configuración? ¿Tienes sugerencias para mejorar la app?
                 </Text>
-                <TouchableOpacity onPress={handleHelpPress}>
-                    <Text>Presiona aquí</Text>
+                <TouchableOpacity style={styles.contactButton} onPress={handleHelpPress}>
+                    <Text style={styles.contactButtonText}>Presiona aquí</Text>
                 </TouchableOpacity>
                 </View>
 

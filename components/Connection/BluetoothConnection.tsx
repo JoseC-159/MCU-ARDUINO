@@ -170,7 +170,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         );
     };
 
-    // Modal de búsqueda (cuando NO hay dispositivo conectado)
+    // Modal de búsqueda (buscando dispositivos)
     const renderSearchState = () => {
         return (
             <Modal
@@ -397,20 +397,19 @@ const styles =  StyleSheet.create({
         justifyContent: 'space-between',
         alignItems: 'center',
         padding: 16,
-        borderBottomWidth: 1,
-        borderBottomColor: '#e9ecef',
+        backgroundColor: '#2c3e50',
     },
     modalTitle: {
         fontSize: 18,
         fontWeight: '600',
-        color: '#212529',
+        color: '#dfe0e1',
     },
     closeButton: {
         padding: 4,
     },
     closeButtonText: {
         fontSize: 20,
-        color: '#6c757d',
+        color: '#e8e8e8',
         fontWeight: '300',
     },
     scanningContainer: {
@@ -418,7 +417,7 @@ const styles =  StyleSheet.create({
         alignItems: 'center',
         justifyContent: 'center',
         padding: 16,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     scanningText: {
         marginLeft: 8,
@@ -430,7 +429,7 @@ const styles =  StyleSheet.create({
         alignItems: 'center',
         padding: 16,
         borderBottomWidth: 1,
-        borderBottomColor: '#f1f3f4',
+        borderBottomColor: '#2c3e50',
     },
     deviceIcon: {
         width: 40,
@@ -459,7 +458,7 @@ const styles =  StyleSheet.create({
         color: '#6c757d',
     },
     connectText: {
-        color: '#007AFF',
+        color: '#116837',
         fontWeight: '600',
         fontSize: 14,
     },
@@ -488,7 +487,7 @@ const styles =  StyleSheet.create({
         marginTop: 16,
         paddingHorizontal: 20,
         paddingVertical: 8,
-        backgroundColor: '#007AFF',
+        backgroundColor: '#2c3e50',
         borderRadius: 6,
     },
     retryButtonText: {
@@ -620,11 +619,10 @@ const styles =  StyleSheet.create({
     //Modal botón de acción
     footer: {
         padding: 16,
-        borderTopWidth: 1,
-        borderTopColor: '#e9ecef',
+        backgroundColor: '#dfe0e1',
     },
     scanButton: {
-        backgroundColor: '#007AFF',
+        backgroundColor: '#2c3e50',
         padding: 16,
         borderRadius: 8,
         alignItems: 'center',

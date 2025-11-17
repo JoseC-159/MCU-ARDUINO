@@ -1,12 +1,13 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { User, onAuthStateChanged, signOut } from 'firebase/auth';
 import { auth, db } from '@/config/firebase';
-import { doc, getDoc } from 'firebase/firestore';
+import { doc, getDoc, updateDoc, arrayUnion, arrayRemove  } from 'firebase/firestore';
 
 interface UserData {
     uid: string;
     name: string;
     email: string;
+    phone: string;
     createdAt: Date;
     vehicles: string[];
 }
@@ -18,6 +19,7 @@ interface AuthContextType {
     isAuthenticated: boolean;
     logout: () => Promise<void>;
     refreshUserData: () => Promise<void>;
+    updateUserPhone: (phone: string) => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -57,6 +59,22 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         return unsubscribe;
     }, []);
 
+    const updateUserPhone = async (phone: string) => {
+        if (!user) throw new Error('Usuario no autenticado');
+
+        try {
+          const userRef = doc(db, 'users', user.uid);
+          await updateDoc(userRef, {
+            phone: phone
+          });
+            // Actualizar datos locales
+            await refreshUserData();
+          } catch (error) {
+            console.error('Error actualizando teléfono:', error);
+            throw error;
+          }
+        };
+
     const loadUserData = async (userId: string) => {
         try {
             const userDoc = await getDoc(doc(db, 'users', userId));
@@ -66,6 +84,7 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
                     uid: userId,
                     name: data.name,
                     email: data.email,
+                    phone: data.phone,
                     createdAt: data.createdAt?.toDate() || new Date(),
                     vehicles: data.vehicles || []
                 });
@@ -98,7 +117,8 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         loading,
         isAuthenticated: !!user,
         logout,
-        refreshUserData
+        refreshUserData,
+        updateUserPhone
     };
 
     return (

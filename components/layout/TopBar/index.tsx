@@ -40,7 +40,7 @@
                 <View style={styles.container}>
                     <View style={styles.leftSection}>
                         <Image
-                            source={require('@/assets/ExampleImages/mcu-icon.png')}
+                            source={require('@/assets/icons/mcu-icon-text.png')}
                             style={styles.iconLogo}
                         />
                     </View>

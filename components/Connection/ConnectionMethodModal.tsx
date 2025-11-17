@@ -82,6 +82,8 @@ const styles = StyleSheet.create({
     modalContainer: {
         backgroundColor: 'white',
         borderRadius: 16,
+        borderWidth: 3,
+        borderColor: 'black',
         padding: 20,
         width: '100%',
         maxWidth: 400,
@@ -125,7 +127,7 @@ const styles = StyleSheet.create({
         padding: 16,
         marginBottom: 12,
         borderWidth: 1,
-        borderColor: '#e9ecef',
+        borderColor: '#2c3e50',
     },
     methodIconContainer: {
         marginRight: 12,
@@ -152,9 +154,11 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         padding: 12,
         alignItems: 'center',
+        borderWidth: 1,
+        borderColor: '#2c3e50',
     },
     cancelButtonText: {
-        color: '#6c757d',
+        color: '#2c3e50',
         fontWeight: '600',
         fontSize: 16,
     },
