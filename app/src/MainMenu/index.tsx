@@ -36,13 +36,13 @@ const MainMenu: React.FC = () => {
 
     const handleCommand = async (command: string, successMessage: string) => {
         if (!isConnected) {
-            Alert.alert('Error', 'No hay dispositivo conectado');
+            showAlert('Error', 'No hay dispositivo conectado');
             return;
         }
 
         try {
             const result = await sendCommand(command);
-            Alert.alert('✅  Éxito', successMessage);
+            showAlert('✅  Éxito', successMessage);
 
             // Actualizar estado local
             switch (command) {
@@ -56,7 +56,7 @@ const MainMenu: React.FC = () => {
 
             console.log('Respuesta del comando:', result);
         } catch (error: any) {
-            Alert.alert('Error: ', error.message);
+            showAlert('Error: ', error.message);
         }
     };
 
@@ -123,19 +123,19 @@ const MainMenu: React.FC = () => {
                     <ControlButton
                         title="Ventanas"
                         icon={require('../../../assets/icons/windows.png')}
-                        onPress={() => Alert.alert('Ventanas', 'Funcionalidad en desarrollo')}
+                        onPress={() => showAlert('Ventanas', 'Funcionalidad en desarrollo')}
                     />
 
                     <ControlButton
                         title="Puertas"
                         icon={require('../../../assets/icons/doors.png')}
-                        onPress={() => Alert.alert('Puertas', 'Funcionalidad en desarrollo')}
+                        onPress={() => showAlert('Puertas', 'Funcionalidad en desarrollo')}
                     />
 
                     <ControlButton
                         title="Motor"
                         icon={require('../../../assets/icons/engine.png')}
-                        onPress={() => Alert.alert('Motor', 'Funcionalidad en desarrollo')}
+                        onPress={() => showAlert('Motor', 'Funcionalidad en desarrollo')}
                     />
                 </View>
             </ScrollView>

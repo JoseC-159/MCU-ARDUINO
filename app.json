@@ -4,7 +4,7 @@
     "slug": "MCU",
     "version": "1.4.0",
     "orientation": "portrait",
-    "icon": "./assets/ExampleImages/icon.png",
+    "icon": "./assets/icons/mcu-icon.png",
     "scheme": "mcu",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -14,23 +14,23 @@
     "android": {
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/ExampleImages/android-icon-foreground.png",
-        "backgroundImage": "./assets/ExampleImages/android-icon-background.png",
-        "monochromeImage": "./assets/ExampleImages/android-icon-monochrome.png"
+        "foregroundImage": "./assets/icons/android-icon-foreground.png",
+        "backgroundImage": "./assets/icons/android-icon-background.png",
+        "monochromeImage": "./assets/icons/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
       "package": "com.mcu.vehiclectrl"
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/ExampleImages/favicon.png"
+      "favicon": "./assets/icons/mcu-icon.png"
     },
     "plugins": [
       "expo-router",
       [
         "expo-splash-screen",
         {
-          "image": "./assets/ExampleImages/splash-icon.png",
+          "image": "./assets/icons/M-icon.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",

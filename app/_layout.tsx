@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import {BluetoothProvider} from "@/contexts/BluetoothContext";
 import {AuthProvider} from "@/contexts/AuthContext";
 import { Stack } from 'expo-router';
+import {AlertProvider} from "@/contexts/AlertContext";
 
 export default function RootLayout() {
     useEffect(() => {
@@ -20,7 +21,9 @@ export default function RootLayout() {
             <AuthProvider>
                 <BluetoothProvider>
                     <NotificationProvider>
-                        <AppNavigator/>
+                        <AlertProvider>
+                            <AppNavigator/>
+                        </AlertProvider>
                     </NotificationProvider>
                 </BluetoothProvider>
             </AuthProvider>
