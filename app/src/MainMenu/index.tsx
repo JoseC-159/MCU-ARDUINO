@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, ScrollView, Text, Alert } from 'react-native';
+import { View, ScrollView, Text} from 'react-native';
 import { styles } from './styles';
 import ControlButton from '@/components/arduino/Controlbutton';
 import { useConnectionManager } from '@/hooks/useConnectionManager';
@@ -9,6 +9,7 @@ import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import WifiConnection from '@/components/Connection/WifiConnection';
 import ConnectionStatus from '@/components/Connection/connectionStatus'
 import DeviceManagementModal from '@/components/Connection/DeviceManagementModal';
+import { useAlert } from '@/contexts/AlertContext';
 
 
 
@@ -18,6 +19,7 @@ const MainMenu: React.FC = () => {
     const [lightsOn, setLightsOn] = useState(false);
     const [acOn, setAcOn] = useState(false);
     const [showManagementModal, setShowManagementModal] = useState(false);
+    const { showAlert } = useAlert();
 
     const {
         connectedDevice,

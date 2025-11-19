@@ -20,7 +20,7 @@ export const styles = StyleSheet.create({
         elevation: 5,
     },
     activeButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
     },
     icon: {
         width: 40,

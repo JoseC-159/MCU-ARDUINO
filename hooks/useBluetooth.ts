@@ -19,6 +19,8 @@ export interface BluetoothDevice {
     name: string;
     isConnected?: boolean;
     localName?: string;
+    rssi?: number;
+    manufacturerData?: string;
 }
 
 export const useBluetooth = () => {
@@ -29,11 +31,11 @@ export const useBluetooth = () => {
     const [bleManager, setBleManager] = useState<any>(null);
 
     const isBleAvailable = useRef(isBleLibraryAvailable);
-    const scanSubscription = useRef<any>(null);
+    const discoveredDeviceIds = useRef<Set<string>>(new Set());
 
     const isConnected = connectedDevice !== null;
 
-    // Inicializar BLE Manager de forma segura
+    // Inicializar BLE Manager
     useEffect(() => {
         // Solo inicializar si la librería está disponible
         if (isBleAvailable.current && BleManager) {
@@ -45,14 +47,15 @@ export const useBluetooth = () => {
                 const stateSubscription = manager.onStateChange((state: string) => {
                     console.log(`📱 Estado Bluetooth: ${state}`);
                     setBluetoothEnabled(state === 'PoweredOn');
+
+                    if (state === 'PoweredOn') {
+                        discoveredDeviceIds.current.clear();
+                    }
                 }, true);
 
                 return () => {
                     // Cleanup completo
                     stateSubscription.remove();
-                    if (scanSubscription.current) {
-                        manager.stopDeviceScan();
-                    }
                     manager.destroy();
                 };
             } catch (error) {
@@ -76,12 +79,22 @@ export const useBluetooth = () => {
 
         if (Platform.OS === 'android') {
             try {
-                const permissions = [
-                    PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-                    PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-                    PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-                ];
-                const results = await PermissionsAndroid.requestMultiple(permissions);
+                const apiLevel = Platform.Version;
+                let permissions: any[] = [];
+
+                if (apiLevel >= 31) {
+                    permissions = [
+                        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+                        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+                        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+                    ];
+                } else {
+                    permissions = [
+                        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+                    ];
+                }
+
+                    const results = await PermissionsAndroid.requestMultiple(permissions);
 
                 const allGranted = Object.values(results).every(
                     result => result === PermissionsAndroid.RESULTS.GRANTED
@@ -115,47 +128,93 @@ export const useBluetooth = () => {
 
         setIsScanning(true);
         setDevices([]);
+        discoveredDeviceIds.current.clear();
 
         try {
-            // Escaneo real de BLE
-            bleManager.startDeviceScan(null, null, (error: any, device: any) => {
-                if (error) {
-                    console.error('❌ Error en escaneo BLE:', error);
-                    stopScan();
+            const scanOptions = {
+                allowDuplicates: false,
+                scanMode: BleManager.SCAN_MODE_LOW_LATENCY,
+            };
 
-                    // Fallback a simulación en caso de error
-                    if (error.errorCode === 102) { // Bluetooth no disponible
-                        simulateBluetoothScan();
+            console.log('🎯 Iniciando escaneo con opciones:', scanOptions);
+
+            bleManager.startDeviceScan(
+                null,
+                scanOptions,
+                (error: any, device: any) => {
+                    if (error) {
+                        console.error('❌ Error en escaneo BLE:', error);
+                        stopScan();
+                        return;
                     }
-                    return;
-                }
 
-                if (device?.name || device?.localName) {
-                    const deviceName = device.name || device.localName || 'Dispositivo Desconocido';
-                    console.log(`📱 Dispositivo encontrado: ${deviceName} (${device.id})`);
-
-                    setDevices(prev => {
-                        const exists = prev.some(d => d.id === device.id);
-                        if (!exists) {
-                            return [...prev, {
-                                id: device.id,
-                                name: deviceName,
-                                localName: device.localName,
-                            }];
+                    // Conexión con dispositivo
+                    if (device && device.id) {
+                        // Evitar duplicados
+                        if (discoveredDeviceIds.current.has(device.id)) {
+                            return;
                         }
-                        return prev;
-                    });
-                }
-            });
+                        discoveredDeviceIds.current.add(device.id);
 
-            // Auto-detener después de 10 segundos
+                        // Construir nombre del dispositivo
+                        let deviceName = device.name || device.localName;
+
+                        // Si no tiene nombre, usar ID o manufacturer data
+                        if (!deviceName) {
+                            if (device.manufacturerData) {
+                                deviceName = `BLE_${device.manufacturerData.substring(0, 8)}`;
+                            } else {
+                                deviceName = `Dispositivo_${device.id.substring(0, 8)}`;
+                            }
+                        }
+
+                        // Detectar tipo de dispositivo por nombre o características
+                        let detectedType = 'Desconocido';
+                        if (deviceName.toLowerCase().includes('esp32') || deviceName.includes('ESP32')) {
+                            detectedType = 'ESP32';
+                        } else if (deviceName.toLowerCase().includes('phone') || deviceName.includes('iPhone')) {
+                            detectedType = 'Teléfono';
+                        } else if (deviceName.toLowerCase().includes('laptop') || deviceName.includes('Mac')) {
+                            detectedType = 'Laptop';
+                        }
+
+                        const deviceInfo: BluetoothDevice = {
+                            id: device.id,
+                            name: `${detectedType}: ${deviceName}`,
+                            localName: device.localName,
+                            rssi: device.rssi,
+                            manufacturerData: device.manufacturerData,
+                        };
+
+                        console.log(`📱 Dispositivo detectado:`, {
+                            id: device.id,
+                            name: deviceInfo.name,
+                            rssi: device.rssi,
+                            manufacturerData: device.manufacturerData
+                        });
+
+                        setDevices(prev => {
+                            // Actualizar si ya existe, o agregar nuevo
+                            const existingIndex = prev.findIndex(d => d.id === device.id);
+                            if (existingIndex >= 0) {
+                                const updated = [...prev];
+                                updated[existingIndex] = deviceInfo;
+                                return updated;
+                            }
+                            return [...prev, deviceInfo];
+                        });
+                    }
+                }
+            );
+
+            // Auto-detener después de 15 segundos
             setTimeout(() => {
+                console.log('⏰ Auto-detención del escaneo');
                 stopScan();
-            }, 10000);
+            }, 15000);
 
         } catch (error) {
             console.error('❌ Error iniciando escaneo:', error);
-            // Fallback a simulación
             simulateBluetoothScan();
         }
     }, [bluetoothEnabled, bleManager]);
@@ -195,10 +254,6 @@ export const useBluetooth = () => {
             } catch (error) {
                 console.error('Error deteniendo escaneo:', error);
             }
-        }
-
-        if (scanSubscription.current) {
-            scanSubscription.current = null;
         }
 
         setIsScanning(false);

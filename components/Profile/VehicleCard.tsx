@@ -30,7 +30,7 @@ const VehicleCard: React.FC<VehicleCardProps> = ({
         <View style={styles.vehicleCard}>
             <View style={styles.vehicleHeader}>
                 <Image
-                    source={require('@/assets/icons/auto-icon.png')} // Necesitarás crear este icono
+                    source={require('@/assets/icons/auto-icon.png')}
                     style={styles.vehicleIcon}
                 />
                 <View style={styles.vehicleInfo}>
