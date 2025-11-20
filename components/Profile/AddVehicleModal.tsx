@@ -9,6 +9,7 @@ import {
     Alert
 } from 'react-native';
 import { styles } from './modalStyles';
+import { useAlert } from '@/contexts/AlertContext';
 
 interface CreateVehicleData {
     name: string;
@@ -27,6 +28,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
                                                              onClose,
                                                              onAddVehicle
                                                          }) => {
+    const { showAlert } = useAlert();
     const [formData, setFormData] = useState<CreateVehicleData>({
         name: '',
         model: '',
@@ -35,12 +37,12 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
 
     const handleSubmit = () => {
         if (!formData.name.trim() || !formData.model.trim() || !formData.year.trim()) {
-            Alert.alert('Error', 'Por favor completa todos los campos');
+            showAlert('Error', 'Por favor completa todos los campos');
             return;
         }
 
         if (!/^\d{4}$/.test(formData.year)) {
-            Alert.alert('Error', 'Por favor ingresa un año válido (4 dígitos)');
+            showAlert('Error', 'Por favor ingresa un año válido (4 dígitos)');
             return;
         }
 

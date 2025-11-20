@@ -102,6 +102,8 @@ export const styles = StyleSheet.create({
         borderTopColor: '#f0f0f0',
         alignItems: 'center',
         backgroundColor: '#dfe0e1',
+        borderBottomLeftRadius: 8,
+        borderBottomRightRadius: 8,
     },
     versionText: {
         fontSize: 12,
