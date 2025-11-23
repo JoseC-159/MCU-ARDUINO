@@ -1,6 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { createStackNavigator } from '@react-navigation/stack';
+import { onAuthStateChanged, User } from 'firebase/auth';
+import { auth } from '@/config/firebase';
+import { ActivityIndicator, View } from 'react-native';
+
 import MainMenuScreen from '../app/MainMenuScreen';
 import StatusMenuScreen from '../app/StatusMenuScreen';
 import AboutScreen from '../app/AboutScreen';
@@ -8,9 +12,6 @@ import HelpScreen from '../app/HelpScreen';
 import ProfileScreen from "@/app/ProfileScreen";
 import Login from '@/app/src/Login';
 import Register from '@/app/src/Register';
-import { onAuthStateChanged, User } from 'firebase/auth';
-import { auth } from '@/config/firebase';
-import { ActivityIndicator, View } from 'react-native';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();

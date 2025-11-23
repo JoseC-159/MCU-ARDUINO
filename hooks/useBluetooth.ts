@@ -1,9 +1,14 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Platform, PermissionsAndroid } from 'react-native';
+import {BluetoothConfig, useBluetoothContext} from "@/contexts/BluetoothContext";
 
-// Importación condicional para evitar errores en Expo Go
+// Importación condicional para BLE
 let BleManager: any = null;
 let isBleLibraryAvailable = false;
+
+// Importación condicional para Bluetooth Classic
+let BluetoothClassic: any = null;
+let isClassicLibraryAvailable = false;
 
 try {
     const bleModule = require('react-native-ble-plx');
@@ -14,6 +19,14 @@ try {
     console.warn('❌ react-native-ble-plx no disponible - usando modo simulación');
 }
 
+try {
+    BluetoothClassic = require('react-native-bluetooth-classic');
+    isClassicLibraryAvailable = true;
+    console.log('✅ react-native-bluetooth-classic cargado correctamente');
+} catch (error) {
+    console.warn('❌ react-native-bluetooth-classic no disponible');
+}
+
 export interface BluetoothDevice {
     id: string;
     name: string;
@@ -21,29 +34,36 @@ export interface BluetoothDevice {
     localName?: string;
     rssi?: number;
     manufacturerData?: string;
+    type?: 'ble' | 'classic' | 'simulated'; // Nuevo campo para identificar tipo
+    address?: string; // Para Bluetooth Classic
 }
 
-export const useBluetooth = () => {
+export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
     const [devices, setDevices] = useState<BluetoothDevice[]>([]);
     const [connectedDevice, setConnectedDevice] = useState<BluetoothDevice | null>(null);
     const [isScanning, setIsScanning] = useState(false);
     const [bluetoothEnabled, setBluetoothEnabled] = useState(false);
     const [bleManager, setBleManager] = useState<any>(null);
 
+    const effectiveConfig = bluetoothConfig || {
+        serviceUUID: '0000ffe0-0000-1000-8000-00805f9b34fb',
+        txCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',
+        rxCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',
+        useCustomUUIDs: false
+    };
     const isBleAvailable = useRef(isBleLibraryAvailable);
+    const isClassicAvailable = useRef(isClassicLibraryAvailable);
     const discoveredDeviceIds = useRef<Set<string>>(new Set());
 
     const isConnected = connectedDevice !== null;
 
     // Inicializar BLE Manager
     useEffect(() => {
-        // Solo inicializar si la librería está disponible
         if (isBleAvailable.current && BleManager) {
             try {
                 const manager = new BleManager();
                 setBleManager(manager);
 
-                // Monitorear estado del Bluetooth
                 const stateSubscription = manager.onStateChange((state: string) => {
                     console.log(`📱 Estado Bluetooth: ${state}`);
                     setBluetoothEnabled(state === 'PoweredOn');
@@ -54,25 +74,22 @@ export const useBluetooth = () => {
                 }, true);
 
                 return () => {
-                    // Cleanup completo
                     stateSubscription.remove();
                     manager.destroy();
                 };
             } catch (error) {
                 console.error('❌ Error inicializando BLE Manager:', error);
                 isBleAvailable.current = false;
-                setBluetoothEnabled(true); // Fallback a simulación
+                setBluetoothEnabled(true);
             }
         } else {
-            // Modo simulación desde el inicio
             console.log('🔶 Iniciando en modo simulación BLE');
             setBluetoothEnabled(true);
         }
     }, []);
 
     const requestPermissions = async (): Promise<boolean> => {
-        // Si BLE no está disponible, simular permisos concedidos
-        if (!isBleAvailable.current) {
+        if (!isBleAvailable.current && !isClassicAvailable.current) {
             console.log('📱 Modo simulación: permisos concedidos');
             return true;
         }
@@ -82,6 +99,7 @@ export const useBluetooth = () => {
                 const apiLevel = Platform.Version;
                 let permissions: any[] = [];
 
+                // Permisos combinados para BLE y Classic
                 if (apiLevel >= 31) {
                     permissions = [
                         PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
@@ -94,7 +112,7 @@ export const useBluetooth = () => {
                     ];
                 }
 
-                    const results = await PermissionsAndroid.requestMultiple(permissions);
+                const results = await PermissionsAndroid.requestMultiple(permissions);
 
                 const allGranted = Object.values(results).every(
                     result => result === PermissionsAndroid.RESULTS.GRANTED
@@ -109,15 +127,15 @@ export const useBluetooth = () => {
     };
 
     const scanDevices = useCallback(async () => {
-        console.log('🔍 Iniciando escaneo BLE...');
+        console.log('🔍 Iniciando escaneo BLE y Bluetooth Classic...');
 
         const hasPermissions = await requestPermissions();
         if (!hasPermissions) {
             throw new Error('Permisos de Bluetooth denegados');
         }
 
-        // Si BLE no está disponible, usar simulación inmediatamente
-        if (!isBleAvailable.current || !bleManager) {
+        // Si ninguna tecnología está disponible, usar simulación
+        if ((!isBleAvailable.current || !bleManager) && !isClassicAvailable.current) {
             console.log('🔶 Usando escaneo simulado');
             return simulateBluetoothScan();
         }
@@ -131,81 +149,15 @@ export const useBluetooth = () => {
         discoveredDeviceIds.current.clear();
 
         try {
-            const scanOptions = {
-                allowDuplicates: false,
-                scanMode: BleManager.SCAN_MODE_LOW_LATENCY,
-            };
+            // Escanear dispositivos BLE
+            if (isBleAvailable.current && bleManager) {
+                await scanBLEDevices();
+            }
 
-            console.log('🎯 Iniciando escaneo con opciones:', scanOptions);
-
-            bleManager.startDeviceScan(
-                null,
-                scanOptions,
-                (error: any, device: any) => {
-                    if (error) {
-                        console.error('❌ Error en escaneo BLE:', error);
-                        stopScan();
-                        return;
-                    }
-
-                    // Conexión con dispositivo
-                    if (device && device.id) {
-                        // Evitar duplicados
-                        if (discoveredDeviceIds.current.has(device.id)) {
-                            return;
-                        }
-                        discoveredDeviceIds.current.add(device.id);
-
-                        // Construir nombre del dispositivo
-                        let deviceName = device.name || device.localName;
-
-                        // Si no tiene nombre, usar ID o manufacturer data
-                        if (!deviceName) {
-                            if (device.manufacturerData) {
-                                deviceName = `BLE_${device.manufacturerData.substring(0, 8)}`;
-                            } else {
-                                deviceName = `Dispositivo_${device.id.substring(0, 8)}`;
-                            }
-                        }
-
-                        // Detectar tipo de dispositivo por nombre o características
-                        let detectedType = 'Desconocido';
-                        if (deviceName.toLowerCase().includes('esp32') || deviceName.includes('ESP32')) {
-                            detectedType = 'ESP32';
-                        } else if (deviceName.toLowerCase().includes('phone') || deviceName.includes('iPhone')) {
-                            detectedType = 'Teléfono';
-                        } else if (deviceName.toLowerCase().includes('laptop') || deviceName.includes('Mac')) {
-                            detectedType = 'Laptop';
-                        }
-
-                        const deviceInfo: BluetoothDevice = {
-                            id: device.id,
-                            name: `${detectedType}: ${deviceName}`,
-                            localName: device.localName,
-                            rssi: device.rssi,
-                            manufacturerData: device.manufacturerData,
-                        };
-
-                        console.log(`📱 Dispositivo detectado:`, {
-                            id: device.id,
-                            name: deviceInfo.name,
-                            rssi: device.rssi,
-                            manufacturerData: device.manufacturerData
-                        });
-
-                        setDevices(prev => {
-                            // Actualizar si ya existe, o agregar nuevo
-                            const existingIndex = prev.findIndex(d => d.id === device.id);
-                            if (existingIndex >= 0) {
-                                const updated = [...prev];
-                                updated[existingIndex] = deviceInfo;
-                                return updated;
-                            }
-                            return [...prev, deviceInfo];
-                        });
-                    }
-                }
-            );
+            // Escanear dispositivos Bluetooth Classic
+            if (isClassicAvailable.current) {
+                await scanClassicDevices();
+            }
 
             // Auto-detener después de 15 segundos
             setTimeout(() => {
@@ -219,6 +171,142 @@ export const useBluetooth = () => {
         }
     }, [bluetoothEnabled, bleManager]);
 
+    // Escaneo de dispositivos BLE
+    const scanBLEDevices = useCallback(async () => {
+        if (!bleManager) return;
+
+        const scanOptions = {
+            allowDuplicates: false,
+            scanMode: BleManager.SCAN_MODE_LOW_LATENCY,
+        };
+
+        console.log('📡 Escaneando dispositivos BLE...');
+
+        bleManager.startDeviceScan(
+            null,
+            scanOptions,
+            (error: any, device: any) => {
+                if (error) {
+                    console.error('❌ Error en escaneo BLE:', error);
+                    return;
+                }
+
+                if (device && device.id) {
+                    if (discoveredDeviceIds.current.has(device.id)) {
+                        return;
+                    }
+                    discoveredDeviceIds.current.add(device.id);
+
+                    let deviceName = device.name || device.localName;
+                    if (!deviceName) {
+                        if (device.manufacturerData) {
+                            deviceName = `BLE_${device.manufacturerData.substring(0, 8)}`;
+                        } else {
+                            deviceName = `Dispositivo_${device.id.substring(0, 8)}`;
+                        }
+                    }
+
+                    let detectedType = 'Desconocido';
+                    if (deviceName.toLowerCase().includes('esp32') || deviceName.includes('ESP32')) {
+                        detectedType = 'ESP32';
+                    } else if (deviceName.toLowerCase().includes('phone') || deviceName.includes('iPhone')) {
+                        detectedType = 'Teléfono';
+                    } else if (deviceName.toLowerCase().includes('laptop') || deviceName.includes('Mac')) {
+                        detectedType = 'Laptop';
+                    }
+
+                    const deviceInfo: BluetoothDevice = {
+                        id: device.id,
+                        name: `[BLE] ${detectedType}: ${deviceName}`,
+                        localName: device.localName,
+                        rssi: device.rssi,
+                        manufacturerData: device.manufacturerData,
+                        type: 'ble'
+                    };
+
+                    console.log(`📱 Dispositivo BLE detectado:`, {
+                        id: device.id,
+                        name: deviceInfo.name,
+                        rssi: device.rssi
+                    });
+
+                    setDevices(prev => {
+                        const existingIndex = prev.findIndex(d => d.id === device.id);
+                        if (existingIndex >= 0) {
+                            const updated = [...prev];
+                            updated[existingIndex] = deviceInfo;
+                            return updated;
+                        }
+                        return [...prev, deviceInfo];
+                    });
+                }
+            }
+        );
+
+        // Detener escaneo BLE después de 10 segundos
+        setTimeout(() => {
+            if (bleManager) {
+                bleManager.stopDeviceScan();
+            }
+        }, 10000);
+
+    }, [bleManager]);
+
+    // Escaneo de dispositivos Bluetooth Classic
+    const scanClassicDevices = useCallback(async () => {
+        if (!isClassicAvailable.current) return;
+
+        console.log('📡 Escaneando dispositivos Bluetooth Classic...');
+
+        try {
+            // Habilitar Bluetooth si no está activado
+            if (!bluetoothEnabled) {
+                await BluetoothClassic.requestEnable();
+                setBluetoothEnabled(true);
+            }
+
+            // Hacer dispositivo descubrible
+            await BluetoothClassic.makeDiscoverable({ duration: 120 });
+
+            // Descubrir dispositivos Classic
+            const discoveredDevices = await BluetoothClassic.discoverDevices();
+
+            console.log(`📱 Encontrados ${discoveredDevices.length} dispositivos Classic`);
+
+            discoveredDevices.forEach((device: any) => {
+                if (discoveredDeviceIds.current.has(device.address)) {
+                    return;
+                }
+                discoveredDeviceIds.current.add(device.address);
+
+                const deviceInfo: BluetoothDevice = {
+                    id: device.address,
+                    name: `[Classic] ${device.name || 'Dispositivo'}`,
+                    address: device.address,
+                    type: 'classic'
+                };
+
+                console.log(`📱 Dispositivo Classic detectado:`, {
+                    name: deviceInfo.name,
+                    address: device.address
+                });
+
+                setDevices(prev => {
+                    const existingIndex = prev.findIndex(d => d.id === device.address);
+                    if (existingIndex >= 0) {
+                        const updated = [...prev];
+                        updated[existingIndex] = deviceInfo;
+                        return updated;
+                    }
+                    return [...prev, deviceInfo];
+                });
+            });
+
+        } catch (error) {
+            console.error('❌ Error escaneando Classic:', error);
+        }
+    }, [bluetoothEnabled]);
+
     // Simulación mejorada de dispositivos Bluetooth
     const simulateBluetoothScan = async () => {
         console.log('🎮 Iniciando simulación de escaneo BLE');
@@ -227,12 +315,24 @@ export const useBluetooth = () => {
         setDevices([]);
 
         const simulatedDevices = [
-            { id: 'sim-esp32-001', name: 'Arduino-ESP32-Car', localName: 'ESP32_VEHICLE' },
-            { id: 'sim-nano-002', name: 'Arduino-Nano-Car', localName: 'NANO_CAR_CTRL' },
-            { id: 'sim-hm10-003', name: 'HM-10-CarModule', localName: 'CAR_BLE_MODULE' },
+            {
+                id: 'sim-esp32-001',
+                name: '[BLE] ESP32: Arduino-ESP32-Car',
+                localName: 'ESP32_VEHICLE',
+                type: 'simulated' as const
+            },
+            {
+                id: 'sim-classic-002',
+                name: '[Classic] Teléfono Samsung',
+                type: 'simulated' as const
+            },
+            {
+                id: 'sim-laptop-003',
+                name: '[Classic] Laptop Dell',
+                type: 'simulated' as const
+            },
         ];
 
-        // Simular descubrimiento progresivo más realista
         for (let i = 0; i < simulatedDevices.length; i++) {
             await new Promise(resolve => setTimeout(resolve, 800 + Math.random() * 800));
             setDevices(prev => [...prev, simulatedDevices[i]]);
@@ -246,13 +346,13 @@ export const useBluetooth = () => {
     };
 
     const stopScan = useCallback(() => {
-        console.log('🛑 Deteniendo escaneo BLE');
+        console.log('🛑 Deteniendo escaneo BLE y Classic');
 
         if (bleManager && isBleAvailable.current) {
             try {
                 bleManager.stopDeviceScan();
             } catch (error) {
-                console.error('Error deteniendo escaneo:', error);
+                console.error('Error deteniendo escaneo BLE:', error);
             }
         }
 
@@ -262,31 +362,60 @@ export const useBluetooth = () => {
     const connectToDevice = useCallback(async (deviceId: string) => {
         console.log(`🔗 Conectando a dispositivo: ${deviceId}`);
 
+        const device = devices.find(d => d.id === deviceId);
+        const deviceType = device?.type;
+
         try {
-            // Si BLE no está disponible, usar simulación
-            if (!isBleAvailable.current || !bleManager) {
+            // Conexión BLE
+            if (deviceType === 'ble') {
+                if (!isBleAvailable.current || !bleManager) {
+                    console.log('🔶 Usando conexión BLE simulada');
+                    return simulateConnection(deviceId);
+                }
+
+                const device = await bleManager.connectToDevice(deviceId);
+                await device.discoverAllServicesAndCharacteristics();
+
+                const deviceInfo: BluetoothDevice = {
+                    id: device.id,
+                    name: device.name || device.localName || 'Arduino BLE',
+                    localName: device.localName,
+                    isConnected: true,
+                    type: 'ble'
+                };
+
+                setConnectedDevice(deviceInfo);
+                console.log(`✅ Conectado exitosamente a dispositivo BLE: ${deviceInfo.name}`);
+                return deviceInfo;
+
+                // Conexión Bluetooth Classic
+            } else if (deviceType === 'classic') {
+                if (!isClassicAvailable.current) {
+                    throw new Error('Bluetooth Classic no disponible');
+                }
+
+                const connection = await BluetoothClassic.connectToDevice(deviceId);
+
+                const deviceInfo: BluetoothDevice = {
+                    id: deviceId,
+                    name: device?.name || 'Dispositivo Classic',
+                    isConnected: true,
+                    type: 'classic',
+                    address: deviceId
+                };
+
+                setConnectedDevice(deviceInfo);
+                console.log(`✅ Conectado exitosamente a dispositivo Classic: ${deviceInfo.name}`);
+                return deviceInfo;
+
+                // Conexión simulada
+            } else {
                 console.log('🔶 Usando conexión simulada');
                 return simulateConnection(deviceId);
             }
 
-            // Conexión real BLE
-            const device = await bleManager.connectToDevice(deviceId);
-            await device.discoverAllServicesAndCharacteristics();
-
-            const deviceInfo: BluetoothDevice = {
-                id: device.id,
-                name: device.name || device.localName || 'Arduino',
-                localName: device.localName,
-                isConnected: true
-            };
-
-            setConnectedDevice(deviceInfo);
-            console.log(`✅ Conectado exitosamente a: ${deviceInfo.name}`);
-            return deviceInfo;
-
         } catch (error) {
-            console.error('❌ Error en conexión BLE real:', error);
-            // Fallback a simulación
+            console.error('❌ Error en conexión:', error);
             return simulateConnection(deviceId);
         }
     }, [bleManager, devices]);
@@ -300,7 +429,8 @@ export const useBluetooth = () => {
         const device = devices.find(d => d.id === deviceId) || {
             id: deviceId,
             name: 'Arduino Simulado',
-            localName: 'SIMULATED_DEVICE'
+            localName: 'SIMULATED_DEVICE',
+            type: 'simulated' as const
         };
 
         const connectedDeviceInfo: BluetoothDevice = {
@@ -316,11 +446,19 @@ export const useBluetooth = () => {
     const disconnectDevice = useCallback(async () => {
         console.log('📴 Desconectando dispositivo');
 
-        if (connectedDevice && bleManager && isBleAvailable.current) {
-            try {
-                await bleManager.cancelDeviceConnection(connectedDevice.id);
-            } catch (error) {
-                console.error('Error en desconexión BLE:', error);
+        if (connectedDevice) {
+            if (connectedDevice.type === 'ble' && bleManager && isBleAvailable.current) {
+                try {
+                    await bleManager.cancelDeviceConnection(connectedDevice.id);
+                } catch (error) {
+                    console.error('Error en desconexión BLE:', error);
+                }
+            } else if (connectedDevice.type === 'classic' && isClassicAvailable.current) {
+                try {
+                    await BluetoothClassic.disconnectFromDevice(connectedDevice.id);
+                } catch (error) {
+                    console.error('Error en desconexión Classic:', error);
+                }
             }
         }
 
@@ -336,12 +474,48 @@ export const useBluetooth = () => {
         console.log(`📤 Enviando comando a ${connectedDevice.name}: ${command}`, data);
 
         try {
-            // Simular envío de comando con retardo variable
-            await new Promise(resolve =>
-                setTimeout(resolve, 200 + Math.random() * 300)
-            );
+            // Comandos específicos para el control de puertas
+            const doorCommands: { [key: string]: string } = {
+                'LOCK': 'LOCK',
+                'UNLOCK': 'UNLOCK'
+            };
 
-            const responses: { [key: string]: string } = {
+            const doorResponses: { [key: string]: string } = {
+                'LOCK': '🔒 Puertas bloqueadas correctamente',
+                'UNLOCK': '🔓 Puertas desbloqueadas correctamente'
+            };
+
+            // Verificar si es un comando de puertas
+            const doorCommand = doorCommands[command];
+            if (doorCommand) {
+                console.log(`🚗 Enviando comando de puertas: ${doorCommand}`);
+
+                // ENVÍO REAL usando la configuración del contexto
+                if (connectedDevice.type === 'ble' && bleManager && isBleAvailable.current) {
+                    await sendBLECommand(doorCommand, effectiveConfig, data);
+                } else if (connectedDevice.type === 'classic' && isClassicAvailable.current) {
+                    // Envío via Bluetooth Classic
+                    await sendClassicCommand(doorCommand, data);
+                } else {
+                    // Simulación para desarrollo
+                    await new Promise(resolve => setTimeout(resolve, 500));
+                    console.log(`🎮 Comando simulado: ${doorCommand}`);
+                }
+
+                const response = doorResponses[command] || `✅ Comando ${command} ejecutado`;
+                console.log(response);
+
+                return {
+                    status: 'success',
+                    command: doorCommand,
+                    message: response,
+                    timestamp: new Date().toISOString(),
+                    data: data || null
+                };
+            }
+
+            // Comandos generales por defecto
+            const generalResponses: { [key: string]: string } = {
                 'RADIO_ON': '📻 Radio encendida correctamente',
                 'RADIO_OFF': '📻 Radio apagada correctamente',
                 'LIGHTS_ON': '💡 Luces encendidas correctamente',
@@ -350,11 +524,14 @@ export const useBluetooth = () => {
                 'AC_OFF': '❄️ Aire acondicionado apagado',
                 'ENGINE_START': '🚀 Motor iniciado',
                 'ENGINE_STOP': '🛑 Motor detenido',
-                'DOORS_LOCK': '🔒 Puertas bloqueadas',
-                'DOORS_UNLOCK': '🔓 Puertas desbloqueadas',
             };
 
-            const response = responses[command] || `✅ Comando ${command} ejecutado`;
+            const response = generalResponses[command] || `✅ Comando ${command} ejecutado`;
+
+            // Simulación para comandos generales
+            await new Promise(resolve =>
+                setTimeout(resolve, 200 + Math.random() * 300)
+            );
 
             console.log(response);
 
@@ -365,11 +542,146 @@ export const useBluetooth = () => {
                 timestamp: new Date().toISOString(),
                 data: data || null
             };
+
         } catch (error) {
             console.error('❌ Error enviando comando:', error);
             throw new Error(`No se pudo enviar el comando: ${error}`);
         }
-    }, [connectedDevice]);
+    }, [connectedDevice, bleManager, effectiveConfig]);
+
+// Función para enviar comandos via BLE usando la configuración del contexto
+    const sendBLECommand = async (command: string, config: BluetoothConfig, data?: any) => {
+        if (!connectedDevice || !bleManager) {
+            throw new Error('BLE no disponible');
+        }
+
+        try {
+            // USAR UUIDs DEL CONTEXTO
+            const SERVICE_UUID = config.serviceUUID;
+            const CHARACTERISTIC_UUID = config.txCharacteristicUUID;
+
+            console.log(`🔧 Enviando comando BLE: ${command}`);
+            console.log(`🔧 Usando UUIDs - Servicio: ${SERVICE_UUID}, Característica: ${CHARACTERISTIC_UUID}`);
+
+            // Obtener el dispositivo conectado
+            const device = await bleManager.connectToDevice(connectedDevice.id);
+            await device.discoverAllServicesAndCharacteristics();
+
+            // Buscar el servicio y característica usando los UUIDs del contexto
+            const services = await device.services();
+            const service = services.find((s: any) => s.uuid.toLowerCase() === SERVICE_UUID.toLowerCase());
+
+            if (!service) {
+                console.warn(`⚠️ Servicio no encontrado: ${SERVICE_UUID}`);
+                console.log(`📋 Servicios disponibles:`, services.map((s: any) => s.uuid));
+
+                // Intentar con el primer servicio disponible como fallback
+                const fallbackService = services[0];
+                if (!fallbackService) {
+                    throw new Error('No se encontraron servicios BLE');
+                }
+
+                console.log(`🔄 Usando servicio fallback: ${fallbackService.uuid}`);
+
+                // Buscar característica en el servicio fallback
+                const characteristics = await fallbackService.characteristics();
+                const characteristic = characteristics.find((c: any) =>
+                    c.uuid.toLowerCase() === CHARACTERISTIC_UUID.toLowerCase()
+                ) || characteristics[0]; // Fallback a primera característica
+
+                if (!characteristic) {
+                    throw new Error('No se encontraron características BLE');
+                }
+
+                await sendCommandToCharacteristic(characteristic, command, data);
+                return;
+            }
+
+            // Servicio encontrado - buscar característica
+            const characteristics = await service.characteristics();
+            const characteristic = characteristics.find((c: any) =>
+                c.uuid.toLowerCase() === CHARACTERISTIC_UUID.toLowerCase()
+            );
+
+            if (!characteristic) {
+                console.warn(`⚠️ Característica no encontrada: ${CHARACTERISTIC_UUID}`);
+                console.log(`📋 Características disponibles:`, characteristics.map((c: any) => c.uuid));
+
+                // Usar primera característica como fallback
+                const fallbackCharacteristic = characteristics[0];
+                if (!fallbackCharacteristic) {
+                    throw new Error('No se encontraron características en el servicio');
+                }
+
+                console.log(`🔄 Usando característica fallback: ${fallbackCharacteristic.uuid}`);
+                await sendCommandToCharacteristic(fallbackCharacteristic, command, data);
+                return;
+            }
+
+            // Enviar comando a la característica encontrada
+            await sendCommandToCharacteristic(characteristic, command, data);
+
+        } catch (error) {
+            console.error('❌ Error enviando comando BLE:', error);
+            throw error;
+        }
+    };
+
+// Función auxiliar para enviar comandos a una característica
+    const sendCommandToCharacteristic = async (characteristic: any, command: string, data?: any) => {
+        // Preparar el mensaje para el Arduino
+        const commandData = {
+            command: command,
+            timestamp: Date.now(),
+            ...data
+        };
+
+        // Formato que probablemente entienda el ESP32
+        const message = JSON.stringify(commandData);
+        const buffer = Buffer.from(message, 'utf-8');
+
+        console.log(`📤 Enviando datos BLE: ${message}`);
+
+        // Intentar escribir en la característica
+        try {
+            await characteristic.writeWithResponse(buffer);
+            console.log(`✅ Comando BLE enviado: ${command}`);
+        } catch (writeError) {
+            console.warn('⚠️ Error con writeWithResponse, intentando writeWithoutResponse...');
+            try {
+                await characteristic.writeWithoutResponse(buffer);
+                console.log(`✅ Comando BLE enviado (sin respuesta): ${command}`);
+            } catch (secondError) {
+                throw new Error(`No se pudo escribir en la característica: ${secondError}`);
+            }
+        }
+    };
+
+// Función para enviar comandos via Bluetooth Classic (se mantiene igual)
+    const sendClassicCommand = async (command: string, data?: any) => {
+        if (!connectedDevice || !isClassicAvailable.current) {
+            throw new Error('Bluetooth Classic no disponible');
+        }
+
+        try {
+            console.log(`🔧 Enviando comando Classic: ${command}`);
+
+            const commandData = {
+                command: command,
+                timestamp: Date.now(),
+                ...data
+            };
+
+            const message = JSON.stringify(commandData);
+            await BluetoothClassic.writeToDevice(connectedDevice.id, message);
+
+            console.log(`✅ Comando Classic enviado: ${command}`);
+
+        } catch (error) {
+            console.error('❌ Error enviando comando Classic:', error);
+            throw error;
+        }
+    };
 
     return {
         devices,
@@ -383,5 +695,6 @@ export const useBluetooth = () => {
         disconnectDevice,
         sendCommand,
         isBleAvailable: isBleAvailable.current,
+        isClassicAvailable: isClassicAvailable.current,
     };
 };

@@ -24,6 +24,6 @@ export const styles = StyleSheet.create({
         tintColor: '#7f8c8d',
     },
     activeIcon: {
-        tintColor: '#3498db',
+        tintColor: "white",
     },
 });

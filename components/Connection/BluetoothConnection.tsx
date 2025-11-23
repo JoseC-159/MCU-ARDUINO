@@ -12,6 +12,7 @@ import {
 import { useBluetoothContext } from '@/contexts/BluetoothContext';
 import BluetoothConfigModal from './BluetoothConfigModal';
 import DeviceManagementModal from "@/components/Connection/DeviceManagementModal";
+import {useSafeAreaInsets} from "react-native-safe-area-context";
 
 interface BluetoothConnectionProps {
     visible: boolean;
@@ -38,6 +39,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
     } = useBluetoothContext();
     const [hasScanned, setHasScanned] = useState(false);
     const [showDeviceManagement, setShowDeviceManagement] = useState(false);
+    const insets = useSafeAreaInsets();
 
     // Iniciar escaneo automáticmente
     useEffect(() => {
@@ -179,7 +181,16 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                 presentationStyle="pageSheet"
                 onRequestClose={handleClose}
             >
-                <View style={styles.modalContainer}>
+                <View style={[
+                    styles.container,
+                    {
+                        paddingTop: insets.top,
+                        paddingBottom: insets.bottom,
+                        paddingLeft: insets.left,
+                        paddingRight: insets.right,
+                    }
+                ]}>
+                    <View style={styles.modalContainer}>
                     <View style={styles.modalHeader}>
                         <Text style={styles.modalTitle}>Seleccionar Dispositivo</Text>
                         <TouchableOpacity
@@ -259,6 +270,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                         </TouchableOpacity>
                     </View>
                 </View>
+                </View>
             </Modal>
         );
     };
@@ -289,8 +301,8 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
 
 const styles =  StyleSheet.create({
     container: {
-        marginVertical: 8,
-        marginHorizontal: -150,
+        flex: 1,
+        backgroundColor: '#2c3e50',
     },
     connectedContainer: {
         flex: 1,

@@ -72,7 +72,7 @@ export const styles = StyleSheet.create({
         fontSize: 14,
     },
     loginButton: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         borderRadius: 8,
         padding: 15,
         alignItems: 'center',

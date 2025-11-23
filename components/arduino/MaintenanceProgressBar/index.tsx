@@ -4,6 +4,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 interface MaintenanceProgressBarProps {
     title: string;
     sistema: string;
+    label: string;
     currentKm: number;
     currentMonths: number;
     nextMaintenanceKm: number;

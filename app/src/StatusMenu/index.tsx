@@ -15,43 +15,39 @@ import { useBluetoothContext } from '@/contexts/BluetoothContext';
 import { useMaintenanceData } from '@/hooks/useMaintenanceData';
 
 const StatusMenu: React.FC = () => {
-    const [vehicleData, setVehicleData] = useState({
-        totalKm: 12570,
-        lastUpdate: new Date(),
-        purchaseDate: new Date('2023-01-01'),
-    });
+    const {
+        maintenanceItems,
+        vehicleData,
+        loading,
+        error,
+        refreshData,
+        updateCurrentKm,
+        initializeVehicleData
+    } = useMaintenanceData();
 
     const { addNotification } = useNotificationContext();
     const { connectedDevice } = useBluetoothContext();
+    const [refreshing, setRefreshing] = useState(false);
 
-    const { maintenanceItems, loading, error, refreshData } = useMaintenanceData(
-        vehicleData.totalKm,
-        vehicleData.purchaseDate
-    );
-
-    // Simular recepción de datos del Arduino
+    // Inicializar datos del vehículo si es la primera vez
     useEffect(() => {
-        if (connectedDevice) {
-            const interval = setInterval(() => {
-                setVehicleData(prev => ({
-                    ...prev,
-                    totalKm: prev.totalKm + 1,
-                    lastUpdate: new Date(),
-                }));
-            }, 10000);
+        const initializeIfNeeded = async () => {
+            if (!vehicleData) {
+                await initializeVehicleData(0, new Date());
+            }
+        };
+        initializeIfNeeded();
+    }, [vehicleData, initializeVehicleData]);
 
-            return () => clearInterval(interval);
-        }
-    }, [connectedDevice]);
 
-    // Generar notificaciones - CORREGIDO
+    // Generar notificaciones
     useEffect(() => {
         maintenanceItems.forEach(item => {
             if (item.status === 'critical') {
                 addNotification({
                     title: '🚨 Mantenimiento Crítico',
                     message: `${item.componente} requiere mantenimiento inmediato`,
-                    type: 'critical', // AHORA 'critical' es válido
+                    type: 'critical',
                     maintenanceItemId: item.id,
                 });
             } else if (item.status === 'warning') {
@@ -64,6 +60,12 @@ const StatusMenu: React.FC = () => {
             }
         });
     }, [maintenanceItems, addNotification]);
+
+    const onRefresh = async () => {
+        setRefreshing(true);
+        await refreshData();
+        setRefreshing(false);
+    };
 
     const handleMaintenancePress = (item: any) => {
         Alert.alert(
@@ -78,7 +80,31 @@ const StatusMenu: React.FC = () => {
         );
     };
 
-    if (loading) {
+    const handleUpdateKm = async () => {
+        Alert.prompt(
+            'Actualizar Kilometraje',
+            'Ingresa el kilometraje actual del vehículo:',
+            [
+                { text: 'Cancelar', style: 'cancel' },
+                {
+                    text: 'Actualizar',
+                    onPress: async (km: any) => {
+                        if (km) {
+                            const newKm = parseInt(km);
+                            if (!isNaN(newKm)) {
+                                await updateCurrentKm(newKm);
+                                await refreshData();
+                            }
+                        }
+                    }
+                }
+            ],
+            'plain-text',
+            vehicleData?.currentKm?.toString() || '0'
+        );
+    };
+
+    if (loading && !refreshing) {
         return (
             <SafeAreaView style={styles.safeArea}>
                 <View style={styles.loadingContainer}>
@@ -105,17 +131,18 @@ const StatusMenu: React.FC = () => {
                     <Text style={styles.title}>Estado del Vehículo</Text>
                     <Text style={styles.subtitle}>
                         {connectedDevice
-                            ? `Conectado - ${vehicleData.totalKm.toLocaleString('es-ES')} km`
+                            ? `Conectado - ${vehicleData?.currentKm.toLocaleString('es-ES') || '0'} km`
                             : 'Dispositivo no conectado'}
                     </Text>
                     <Text style={styles.updateText}>
-                        Última actualización: {vehicleData.lastUpdate.toLocaleTimeString('es-ES')}
+                        Última actualización: {vehicleData?.lastUpdate.toLocaleTimeString('es-ES') || 'N/A'}
                     </Text>
                     {error && (
                         <Text style={styles.errorText}>{error}</Text>
                     )}
                 </View>
 
+                {/*Modal de conteo de estados*/}
                 <View style={styles.statsContainer}>
                     <View style={styles.statItem}>
                         <Text style={styles.statValue}>
@@ -137,35 +164,86 @@ const StatusMenu: React.FC = () => {
                     </View>
                 </View>
 
-                <View style={styles.maintenanceList}>
-                    <Text style={styles.sectionTitle}>Estado de Componentes</Text>
-
-                    {maintenanceItems.map(item => (
-                        <MaintenanceProgressBar
-                            key={item.id}
-                            title={item.componente}
-                            sistema={item.sistema}
-                            currentKm={item.currentKm}
-                            currentMonths={item.currentMonths}
-                            nextMaintenanceKm={item.nextMaintenanceKm}
-                            nextMaintenanceDate={item.nextMaintenanceDate}
-                            progressKm={item.progressKm}
-                            progressMonths={item.progressMonths}
-                            status={item.status}
-                            recommendedAction={item.recommendedAction}
-                            observaciones={item.observaciones}
-                            onPress={() => handleMaintenancePress(item)}
-                        />
-                    ))}
+                {/*Modal de datos de km y meses*/}
+                <View style={styles.statsContainer}>
+                    {vehicleData && (
+                        <View style={styles.vehicleInfo}>
+                            <Text style={styles.vehicleText}>
+                                Kilometraje: {vehicleData.currentKm} km
+                            </Text>
+                            <Text style={styles.vehicleText}>
+                                En uso desde: {vehicleData.initialDate.toLocaleDateString()}
+                            </Text>
+                        </View>
+                    )}
                 </View>
 
-                <View style={styles.helpSection}>
-                    <Text style={styles.helpTitle}>Información de Mantenimiento</Text>
-                    <Text style={styles.helpText}>
-                        Los intervalos de mantenimiento están basados en las tablas oficiales
-                        de fabricante y consideran tanto el kilometraje como el tiempo transcurrido.
-                    </Text>
-                </View>
+                {error && (
+                    <View style={styles.errorContainer}>
+                        <Text style={styles.errorText}>{error}</Text>
+                    </View>
+                )}
+
+                <ScrollView
+                    style={styles.scrollView}
+                    refreshControl={
+                        <RefreshControl refreshing={refreshing} onRefresh={onRefresh} />
+                    }
+                >
+                    <View style={styles.maintenanceList}>
+                        <Text style={styles.sectionTitle}>Estado de Componentes</Text>
+
+                        {maintenanceItems.map((item) => (
+                            <View key={item.id} style={styles.maintenanceItem}>
+                                <Text style={styles.componenteTitle}>{item.componente}</Text>
+                                <Text style={styles.sistemaText}>Sistema: {item.sistema}</Text>
+
+                                <View style={styles.progressContainer}>
+                                    <MaintenanceProgressBar
+                                        progressKm={item.progressKm}
+                                        label={`Kilometraje: ${item.currentKm} / ${item.nextMaintenanceKm} km`}
+                                        status={item.status}
+                                        key={`${item.id}-km`}
+                                        title={item.componente}
+                                        sistema={item.sistema}
+                                        currentKm={item.currentKm}
+                                        currentMonths={item.currentMonths}
+                                        nextMaintenanceKm={item.nextMaintenanceKm}
+                                        nextMaintenanceDate={item.nextMaintenanceDate}
+                                        progressMonths={item.progressMonths}
+                                        recommendedAction={item.recommendedAction}
+                                        observaciones={item.observaciones}
+                                        onPress={() => handleMaintenancePress(item)}                                  />
+                                </View>
+
+                                <View style={[styles.statusIndicator, styles[item.status]]}>
+                                    <Text style={styles.statusText}>
+                                        {item.status === 'ok' ? '✅ OK' :
+                                            item.status === 'warning' ? '⚠️ ADVERTENCIA' : '🚨 CRÍTICO'}
+                                    </Text>
+                                </View>
+
+                                {item.observaciones && (
+                                    <Text style={styles.observaciones}>
+                                        Observaciones: {item.observaciones}
+                                    </Text>
+                                )}
+
+                                <Text style={styles.nextMaintenance}>
+                                    Próximo mantenimiento: {item.nextMaintenanceDate.toLocaleDateString()}
+                                </Text>
+                            </View>
+                        ))}
+                    </View>
+
+                    <View style={styles.helpSection}>
+                        <Text style={styles.helpTitle}>Información de Mantenimiento</Text>
+                        <Text style={styles.helpText}>
+                            Los intervalos de mantenimiento están basados en las tablas oficiales
+                            de fabricante y consideran tanto el kilometraje como el tiempo transcurrido.
+                        </Text>
+                    </View>
+                </ScrollView>
             </ScrollView>
         </SafeAreaView>
     );

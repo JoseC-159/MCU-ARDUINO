@@ -1,8 +1,15 @@
 // Import the functions you need from the SDKs you need
 import { initializeApp } from "firebase/app";
 import {getFirestore} from "firebase/firestore";
-import { getAuth } from 'firebase/auth';
+import {
+    initializeAuth,
+    // @ts-ignore
+    getReactNativePersistence, getAuth
+} from 'firebase/auth';
 import { getFunctions } from 'firebase/functions';
+import { getStorage } from 'firebase/storage';
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage';
+
 
 const firebaseConfig = {
     apiKey: "AIzaSyDG-9eK70GjvIgMmlC6UiLPEF-iA_MnfVc",
@@ -15,10 +22,12 @@ const firebaseConfig = {
 };
 
 // Initialize Firebase
-const app = initializeApp(firebaseConfig);
+export const app = initializeApp(firebaseConfig);
+
+export const auth = initializeAuth(app, {
+    persistence: getReactNativePersistence(ReactNativeAsyncStorage)
+});
 
 export const db = getFirestore(app);
-export const auth = getAuth(app);
 export const functions = getFunctions(app);
-
-export default app;
+export const storage = getStorage(app);

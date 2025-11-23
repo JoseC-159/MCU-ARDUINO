@@ -51,7 +51,7 @@ export const styles = StyleSheet.create({
         fontStyle: 'italic',
     },
     defaultBadge: {
-        backgroundColor: '#3498db',
+        backgroundColor: '#2c3e50',
         paddingHorizontal: 8,
         paddingVertical: 4,
         borderRadius: 4,

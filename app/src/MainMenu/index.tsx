@@ -61,13 +61,7 @@ const MainMenu: React.FC = () => {
     };
 
     return (
-        <View style={[styles.container,
-            {
-                paddingTop: insets.top,
-                paddingBottom: insets.bottom,
-                paddingLeft: insets.left,
-                paddingRight: insets.right,
-            }
+        <View style={[styles.container
         ]}>
             <ScrollView contentContainerStyle={styles.content}>
                 <View style={styles.header}>

@@ -32,10 +32,12 @@ export const vehicleService = {
   // Obtener vehículos del usuario
   getUserVehicles: async (userId: string): Promise<Vehicle[]> => {
     try {
+        console.log('🔍 getUserVehicles llamado con userId:', userId);
         const vehiclesRef = collection(db, 'vehicles');
-        const userRef = doc(db, 'users', userId);
         const q = query(vehiclesRef, where('ownerId', '==', userId));
+        console.log('📋 Query creada, ejecutando...');
         const querySnapshot = await getDocs(q);
+        console.log(`📊 QuerySnapshot size: ${querySnapshot.size}`);
         const vehicles: Vehicle[] = [];
 
         querySnapshot.forEach((doc) => {
@@ -44,6 +46,7 @@ export const vehicleService = {
                 let ownerIdValue = userId;
 
                 if (data.ownerId && typeof data.ownerId === 'object' && data.ownerId.path ){
+                    console.log('📄 Procesando documento:', doc.id, doc.data());
                     const pathParts = data.ownerId.path.split('/');
                     ownerIdValue = pathParts[pathParts.length - 1];
                 } else if (typeof data.ownerId === 'string') {
@@ -100,16 +103,17 @@ export const vehicleService = {
       // Verificar si es el primer vehículo
         const userVehicles = await vehicleService.getUserVehicles(userId);
         const isDefault = userVehicles.length === 0;
-        const userRef = doc(db, 'users', userId);
 
         const vehicleDataToSave = {
             ...vehicleData,
             arduinoModule: '',
             isDefault,
-            ownerId: userRef, // Guardar como referencia
+            ownerId: userId,
             maintenance: [],
             createdAt: new Date()
         };
+
+        console.log('💾 Guardando vehículo:', vehicleDataToSave);
 
         const vehicleRef = await addDoc(collection(db, 'vehicles'), vehicleDataToSave);
 
@@ -121,6 +125,8 @@ export const vehicleService = {
             ownerId: userId,
             maintenance: []
         };
+
+        console.log('✅ Vehículo creado:', newVehicle);
 
       return newVehicle;
     } catch (error) {
@@ -136,13 +142,7 @@ export const vehicleService = {
 
             const vehicleRef = doc(db, 'vehicles', vehicleId);
 
-            // Si se actualiza ownerId, convertirlo a referencia
-            const updatesToSave = { ...updates };
-            if (updates.ownerId && typeof updates.ownerId === 'string') {
-                updatesToSave.ownerId = doc(db, 'users', updates.ownerId);
-            }
-
-            await updateDoc(vehicleRef, updatesToSave);
+            await updateDoc(vehicleRef, updates);
             console.log('✅ Vehículo actualizado');
         } catch (error) {
             console.error('❌ Error actualizando vehículo:', error);
