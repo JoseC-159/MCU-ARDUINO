@@ -13,6 +13,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useNavigation } from '@react-navigation/native';
 import { StackNavigationProp } from '@react-navigation/stack';
 import { styles } from './styles';
+import ForgotPasswordModal from "@/components/Auth/forgotPasswordModal";
 
 
 // Definir tipos para la navegación de autenticación
@@ -26,6 +27,7 @@ type LoginScreenNavigationProp = StackNavigationProp<AuthStackParamList, 'Login'
 const Login: React.FC = () => {
     const navigation = useNavigation<LoginScreenNavigationProp>();
     const { login, loading} = useAuth();
+    const [showForgotPassword, setShowForgotPassword] = useState(false);
 
     const [formData, setFormData] = useState({
         email: '',
@@ -83,9 +85,9 @@ const Login: React.FC = () => {
     };
 
     return (
+    <>
         <KeyboardAvoidingView
             style={styles.container}
-            behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
         >
             <ScrollView contentContainerStyle={styles.scrollContent}>
                 <View style={styles.header}>
@@ -126,7 +128,9 @@ const Login: React.FC = () => {
                         {errors.password ? <Text style={styles.errorText}>{errors.password}</Text> : null}
                     </View>
 
-                    <TouchableOpacity style={styles.forgotPassword}>
+                    <TouchableOpacity style={styles.forgotPassword}
+                                      onPress={() => setShowForgotPassword(true)}
+                    >
                         <Text style={styles.forgotPasswordText}>¿Olvidaste tu contraseña?</Text>
                     </TouchableOpacity>
 
@@ -151,6 +155,14 @@ const Login: React.FC = () => {
                 </View>
             </ScrollView>
         </KeyboardAvoidingView>
+
+        {/*Modal de contraseña olvidada*/}
+        <ForgotPasswordModal
+            visible={showForgotPassword}
+            onClose={() => setShowForgotPassword(false)}
+        />
+
+    </>
     );
 };
 

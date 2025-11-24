@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     scrollContent: {
         flexGrow: 1,
@@ -68,7 +68,7 @@ export const styles = StyleSheet.create({
         marginBottom: 25,
     },
     forgotPasswordText: {
-        color: '#3498db',
+        color: '#2e9aa6',
         fontSize: 14,
     },
     loginButton: {
@@ -104,7 +104,7 @@ export const styles = StyleSheet.create({
         fontSize: 14,
     },
     registerLink: {
-        color: '#3498db',
+        color: '#2e9aa6',
         fontSize: 14,
         fontWeight: 'bold',
     },

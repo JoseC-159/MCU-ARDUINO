@@ -200,8 +200,19 @@ const Register: React.FC = () => {
                 <View style={styles.termsContainer}>
                     <Text style={styles.termsText}>
                         Al registrarte, aceptas nuestros{' '}
-                        <Text style={styles.termsLink}>Términos de Servicio</Text> y{' '}
-                        <Text style={styles.termsLink}>Política de Privacidad</Text>
+                        <Text
+                            style={styles.termsLink}
+                            onPress={() => navigation.navigate('Terms' as never)}
+                        >
+                            Términos de Servicio
+                        </Text>{' '}
+                        y{' '}
+                        <Text
+                            style={styles.termsLink}
+                            onPress={() => navigation.navigate('Privacy' as never)}
+                        >
+                            Política de Privacidad
+                        </Text>
                     </Text>
                 </View>
             </ScrollView>

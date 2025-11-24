@@ -2,11 +2,29 @@ import { useState } from 'react';
 import {
     signInWithEmailAndPassword,
     createUserWithEmailAndPassword,
-    AuthErrorCodes
+    AuthErrorCodes,
+    sendPasswordResetEmail,
+    sendEmailVerification,
+    updateProfile
 } from 'firebase/auth';
 import { auth, db } from '@/config/firebase';
-import { doc, setDoc, getDoc } from 'firebase/firestore';
+import { doc, getDoc } from 'firebase/firestore';
 import { useAuthContext } from '@/contexts/AuthContext';
+
+const getFirebaseAuthErrorMessage = (errorCode: string): string => {
+    const errorMessages: { [key: string]: string } = {
+        'auth/email-already-in-use': 'Este email ya está registrado',
+        'auth/invalid-email': 'El formato del email es inválido',
+        'auth/operation-not-allowed': 'Operación no permitida',
+        'auth/weak-password': 'La contraseña es muy débil',
+        'auth/user-disabled': 'Esta cuenta ha sido deshabilitada',
+        'auth/user-not-found': 'No existe una cuenta con este email',
+        'auth/wrong-password': 'Contraseña incorrecta',
+        'auth/too-many-requests': 'Demasiados intentos. Intenta más tarde',
+    };
+
+    return errorMessages[errorCode] || 'Ocurrió un error inesperado';
+};
 
 
 
@@ -62,61 +80,42 @@ export const useAuth = () => {
         }
     };
 
-    const register = async (name: string, email: string, password: string) => {
-        setLoading(true);
-        setError(null);
-
+    const register = async (name: string, email: string, password: string): Promise<void> => {
         try {
-            console.log('📝 Intentando registrar:', email);
-
-            // 1. Crear usuario en Firebase Auth
+            setLoading(true);
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-            const user = userCredential.user;
 
-            console.log('Usuario creado en Auth. ID:', user.uid);
+            // Enviar verificación de email automáticamente
+            if (userCredential.user) {
+                await sendEmailVerification(userCredential.user);
 
-            // 2. Crear documento en Firestore
-            await setDoc(doc(db, 'users', user.uid), {
-                name,
-                email,
-                createdAt: new Date(),
-                vehicles: []
-            });
-
-            console.log('Usuario guardado en Firestore');
-
-            // 3. Refrescar datos del usuario en el contexto
-            await refreshUserData();
-
-            return user;
-
-        } catch (error: any) {
-            console.error('❌ Error en registro:', error.code, error.message);
-
-            let errorMessage = 'Error al registrar usuario.';
-
-            switch (error.code) {
-                case AuthErrorCodes.EMAIL_EXISTS:
-                    errorMessage = 'El email ya está en uso';
-                    break;
-                case AuthErrorCodes.WEAK_PASSWORD:
-                    errorMessage = 'La contraseña es muy débil (mínimo 6 caracteres)';
-                    break;
-                case AuthErrorCodes.INVALID_EMAIL:
-                    errorMessage = 'Email inválido';
-                    break;
-                default:
-                    errorMessage = error.message || 'Error desconocido';
+                // También puedes guardar el nombre en Firestore si lo necesitas
+                await updateProfile(userCredential.user, {
+                    displayName: name
+                });
             }
-
-            setError(errorMessage);
-            throw new Error(errorMessage);
+        } catch (error: any) {
+            console.error('Registration failed:', error);
+            throw new Error(getFirebaseAuthErrorMessage(error.code));
         } finally {
             setLoading(false);
         }
     };
 
-    // ✅ Función OPCIONAL para obtener datos adicionales del usuario
+    const resetPassword = async (email: string): Promise<void> => {
+        try {
+            setLoading(true);
+            await sendPasswordResetEmail(auth, email);
+            // Firebase will send automatically an email with a reset link
+        } catch (error: any) {
+            console.error('Error resetting password:', error);
+            throw new Error(getFirebaseAuthErrorMessage(error.code));
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    // Función OPCIONAL para datos uusario
     const getUserData = async (userId: string) => {
         try {
             const userDoc = await getDoc(doc(db, 'users', userId));
@@ -130,5 +129,12 @@ export const useAuth = () => {
         }
     };
 
-    return { login, register, getUserData, loading, error };
+    // Función para envio de verificación
+    const resendVerificationEmail = async (): Promise<void> => {
+        if (auth.currentUser) {
+            await sendEmailVerification(auth.currentUser);
+        }
+    };
+
+    return { login, register, getUserData, loading, error, resetPassword };
 };

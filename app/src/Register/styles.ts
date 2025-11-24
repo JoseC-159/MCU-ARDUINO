@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 export const styles = StyleSheet.create({
     container: {
         flex: 1,
-        backgroundColor: '#f8f9fa',
+        backgroundColor: '#dfe0e1',
     },
     scrollContent: {
         flexGrow: 1,
@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
         marginTop: 5,
     },
     registerButton: {
-        backgroundColor: '#27ae60',
+        backgroundColor: '#2c3e50',
         borderRadius: 8,
         padding: 15,
         alignItems: 'center',
@@ -97,7 +97,7 @@ export const styles = StyleSheet.create({
         fontSize: 14,
     },
     loginLink: {
-        color: '#3498db',
+        color: '#2e9aa6',
         fontSize: 14,
         fontWeight: 'bold',
     },
@@ -112,7 +112,7 @@ export const styles = StyleSheet.create({
         lineHeight: 16,
     },
     termsLink: {
-        color: '#3498db',
+        color: '#2e9aa6',
     },
 });
 

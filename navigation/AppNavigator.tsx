@@ -10,8 +10,10 @@ import StatusMenuScreen from '../app/StatusMenuScreen';
 import AboutScreen from '../app/AboutScreen';
 import HelpScreen from '../app/HelpScreen';
 import ProfileScreen from "@/app/ProfileScreen";
-import Login from '@/app/src/Login';
-import Register from '@/app/src/Register';
+import Login from '@/app/src/Login/index';
+import Register from '@/app/src/Register/index';
+import Terms from '@/app/src/Terms/index';
+import Privacy from '@/app/src/Privacy/index';
 
 const Tab = createBottomTabNavigator();
 const Stack = createStackNavigator();
@@ -60,6 +62,8 @@ const AuthNavigator = () => {
         >
             <Stack.Screen name="Login" component={Login} />
             <Stack.Screen name="Register" component={Register}/>
+            <Stack.Screen name="Terms" component={Terms}/>
+            <Stack.Screen name="Privacy" component={Privacy}/>
         </Stack.Navigator>
     );
 };

@@ -58,7 +58,7 @@ export const BluetoothProvider: React.FC<{children: ReactNode}> = ({ children })
         // Simular prueba de conexión exitosa
         await new Promise(resolve => setTimeout(resolve, 2000));
 
-        // En un caso real, aquí probarías la conexión con los UUIDs específicos
+        // En el caso real, aquí se probaría la conexión con los UUIDs ESPECÍFICOS
         // Por ahora, siempre retorna éxito para la simulación
         return true;
     };

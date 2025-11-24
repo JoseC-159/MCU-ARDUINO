@@ -1,6 +1,6 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
 import { Platform, PermissionsAndroid } from 'react-native';
-import {BluetoothConfig, useBluetoothContext} from "@/contexts/BluetoothContext";
+import {BluetoothConfig} from "@/contexts/BluetoothContext";
 
 // Importación condicional para BLE
 let BleManager: any = null;
@@ -34,7 +34,7 @@ export interface BluetoothDevice {
     localName?: string;
     rssi?: number;
     manufacturerData?: string;
-    type?: 'ble' | 'classic' | 'simulated'; // Nuevo campo para identificar tipo
+    type?: 'ble' | 'classic' | 'simulated'; // Tipo de conexión a usar
     address?: string; // Para Bluetooth Classic
 }
 
@@ -45,6 +45,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
     const [bluetoothEnabled, setBluetoothEnabled] = useState(false);
     const [bleManager, setBleManager] = useState<any>(null);
 
+    // Configuración default para ID del dispositivo
     const effectiveConfig = bluetoothConfig || {
         serviceUUID: '0000ffe0-0000-1000-8000-00805f9b34fb',
         txCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',
@@ -126,6 +127,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         return true;
     };
 
+    // FUNCIÓN PARA EL ESCANEO DE DISPOSITIVOS
     const scanDevices = useCallback(async () => {
         console.log('🔍 Iniciando escaneo BLE y Bluetooth Classic...');
 
