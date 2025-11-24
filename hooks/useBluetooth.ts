@@ -631,6 +631,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
 
 // Función auxiliar para enviar comandos a una característica
     const sendCommandToCharacteristic = async (characteristic: any, command: string, data?: any) => {
+
         // Preparar el mensaje para el Arduino
         const commandData = {
             command: command,
@@ -638,9 +639,10 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
             ...data
         };
 
-        // Formato que probablemente entienda el ESP32
+        // Formato que entienda el dispositivo
         const message = JSON.stringify(commandData);
-        const buffer = Buffer.from(message, 'utf-8');
+        const encoder = new TextEncoder();
+        const buffer = encoder.encode(message)
 
         console.log(`📤 Enviando datos BLE: ${message}`);
 
