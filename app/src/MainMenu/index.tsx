@@ -18,6 +18,7 @@ const MainMenu: React.FC = () => {
     const [radioOn, setRadioOn] = useState(false);
     const [lightsOn, setLightsOn] = useState(false);
     const [acOn, setAcOn] = useState(false);
+    const [doorsLocked, setDoorsLocked] = useState(false);
     const [showManagementModal, setShowManagementModal] = useState(false);
     const { showAlert } = useAlert();
 
@@ -52,11 +53,35 @@ const MainMenu: React.FC = () => {
                 case 'LIGHTS_OFF': setLightsOn(false); break;
                 case 'AC_ON': setAcOn(true); break;
                 case 'AC_OFF': setAcOn(false); break;
+                case 'LOCK': setDoorsLocked(true); break;
+                case 'UNLOCK': setDoorsLocked(false); break;
             }
 
             console.log('Respuesta del comando:', result);
         } catch (error: any) {
             showAlert('Error: ', error.message);
+        }
+    };
+
+    // Función específica para control de puertas
+    const handleDoorsControl = async () => {
+        if (!isConnected) {
+            showAlert('Error', 'No hay dispositivo conectado');
+            return;
+        }
+
+        const command = doorsLocked ? 'UNLOCK' : 'LOCK';
+        const successMessage = doorsLocked
+            ? '🔓 Puertas desbloqueadas'
+            : '🔒 Puertas bloqueadas';
+
+        try {
+            const result = await sendCommand(command);
+            showAlert('✅ Éxito', successMessage);
+            setDoorsLocked(!doorsLocked); // Cambiar estado
+            console.log('Respuesta del comando puertas:', result);
+        } catch (error: any) {
+            showAlert('Error', error.message);
         }
     };
 
@@ -82,8 +107,14 @@ const MainMenu: React.FC = () => {
                     </View>
                 </View>
 
-
                 <View style={styles.controlsGrid}>
+                    <ControlButton
+                        title={doorsLocked ? "Puertas ON" : "Puertas OFF"}
+                        icon={require('../../../assets/icons/doors.png')}
+                        onPress={handleDoorsControl}
+                        isActive={!doorsLocked}
+                    />
+
                     <ControlButton
                         title={radioOn ? "Radio ON" : "Radio OFF"}
                         icon={require('@/assets/icons/Radio.png')}
@@ -118,12 +149,6 @@ const MainMenu: React.FC = () => {
                         title="Ventanas"
                         icon={require('../../../assets/icons/windows.png')}
                         onPress={() => showAlert('Ventanas', 'Funcionalidad en desarrollo')}
-                    />
-
-                    <ControlButton
-                        title="Puertas"
-                        icon={require('../../../assets/icons/doors.png')}
-                        onPress={() => showAlert('Puertas', 'Funcionalidad en desarrollo')}
                     />
 
                     <ControlButton

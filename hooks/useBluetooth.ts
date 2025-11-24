@@ -492,7 +492,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
             if (doorCommand) {
                 console.log(`🚗 Enviando comando de puertas: ${doorCommand}`);
 
-                // ENVÍO REAL usando la configuración del contexto
+                // ENVÍO usando la configuración del contexto
                 if (connectedDevice.type === 'ble' && bleManager && isBleAvailable.current) {
                     await sendBLECommand(doorCommand, effectiveConfig, data);
                 } else if (connectedDevice.type === 'classic' && isClassicAvailable.current) {
