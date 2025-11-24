@@ -114,7 +114,7 @@ const DeviceManagementModal: React.FC<DeviceManagementModalProps> = ({
         >
             <View style={styles.overlay}>
                 <View style={styles.modalContainer}>
-                    <View style={styles.modalHeader}>
+                    <View style={styles.configModalHeader}>
                         <Text style={styles.modalTitle}>Gestionar Dispositivo</Text>
                         <TouchableOpacity style={styles.closeButton} onPress={onClose}>
                             <Text style={styles.closeButtonText}>✕</Text>

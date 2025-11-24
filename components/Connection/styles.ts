@@ -129,6 +129,13 @@ export const styles = StyleSheet.create({
         marginBottom: 20,
         backgroundColor: '#2c3e50',
     },
+    configModalHeader: {
+        flexDirection: 'row',
+        justifyContent: 'space-between',
+        alignItems: 'center',
+        marginBottom: 20,
+        backgroundColor: '#f8f9fa',
+    },
     modalTitle: {
         fontSize: 18,
         fontWeight: 'bold',
