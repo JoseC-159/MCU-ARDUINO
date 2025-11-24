@@ -112,7 +112,7 @@ const MainMenu: React.FC = () => {
                         title={doorsLocked ? "Puertas ON" : "Puertas OFF"}
                         icon={require('../../../assets/icons/doors.png')}
                         onPress={handleDoorsControl}
-                        isActive={!doorsLocked}
+                        isActive={doorsLocked}
                     />
 
                     <ControlButton

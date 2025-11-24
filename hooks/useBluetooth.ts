@@ -641,27 +641,59 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
 
         // Formato que entienda el dispositivo
         const message = JSON.stringify(commandData);
-        const encoder = new TextEncoder();
-        const buffer = encoder.encode(message)
+        const base64Data = stringToBase64(message);
 
         console.log(`📤 Enviando datos BLE: ${message}`);
+        console.log(`🔢 Base64: ${base64Data}`);
+
 
         // Intentar escribir en la característica
         try {
-            await characteristic.writeWithResponse(buffer);
+            await characteristic.writeWithResponse(base64Data);
             console.log(`✅ Comando BLE enviado: ${command}`);
         } catch (writeError) {
             console.warn('⚠️ Error con writeWithResponse, intentando writeWithoutResponse...');
             try {
-                await characteristic.writeWithoutResponse(buffer);
+                await characteristic.writeWithoutResponse(base64Data);
                 console.log(`✅ Comando BLE enviado (sin respuesta): ${command}`);
             } catch (secondError) {
+                console.error('❌ Error en ambos métodos de escritura:', secondError);
                 throw new Error(`No se pudo escribir en la característica: ${secondError}`);
             }
         }
     };
 
-// Función para enviar comandos via Bluetooth Classic (se mantiene igual)
+    const stringToBase64 = (str: string): string => {
+        // En React Native, podemos usar esta implementación
+        const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+        let result = '';
+        let i = 0;
+
+        do {
+            const a = str.charCodeAt(i++);
+            const b = str.charCodeAt(i++);
+            const c = str.charCodeAt(i++);
+
+            const bits = (a << 16) | (b << 8) | c;
+
+            result += base64Chars.charAt((bits >> 18) & 63) +
+                base64Chars.charAt((bits >> 12) & 63) +
+                base64Chars.charAt((bits >> 6) & 63) +
+                base64Chars.charAt(bits & 63);
+        } while (i < str.length);
+
+        // Añadir padding si es necesario
+        const padding = str.length % 3;
+        if (padding === 1) {
+            result = result.slice(0, -2) + '==';
+        } else if (padding === 2) {
+            result = result.slice(0, -1) + '=';
+        }
+
+        return result;
+    };
+
+// Función para enviar comandos via Bluetooth Classic
     const sendClassicCommand = async (command: string, data?: any) => {
         if (!connectedDevice || !isClassicAvailable.current) {
             throw new Error('Bluetooth Classic no disponible');

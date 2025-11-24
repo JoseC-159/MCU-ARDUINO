@@ -12,7 +12,6 @@ import {AlertProvider} from "@/contexts/AlertContext";
 export default function RootLayout() {
     useEffect(() => {
         if (Platform.OS === 'android') {
-            NavigationBar.setBackgroundColorAsync('#2c3e50');
             NavigationBar.setButtonStyleAsync('light');
         }
     }, []);
