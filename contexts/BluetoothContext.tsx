@@ -1,5 +1,5 @@
 import React, { createContext, useContext, ReactNode, useState } from 'react';
-import { useBluetooth } from '@/hooks/useBluetooth';
+import { useBluetooth } from '@/hooks/useBluetoothTest';
 
 export interface BluetoothConfig {
     serviceUUID: string;

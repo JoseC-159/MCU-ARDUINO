@@ -631,67 +631,119 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
 
 // Función auxiliar para enviar comandos a una característica
     const sendCommandToCharacteristic = async (characteristic: any, command: string, data?: any) => {
+        console.log('🔍 DEBUG - Iniciando envío de comando REAL...');
 
-        // Preparar el mensaje para el Arduino
-        const commandData = {
-            command: command,
-            timestamp: Date.now(),
-            ...data
-        };
-
-        // Formato que entienda el dispositivo
-        const message = JSON.stringify(commandData);
-        const base64Data = stringToBase64(message);
-
-        console.log(`📤 Enviando datos BLE: ${message}`);
-        console.log(`🔢 Base64: ${base64Data}`);
-
-
-        // Intentar escribir en la característica
         try {
-            await characteristic.writeWithResponse(base64Data);
-            console.log(`✅ Comando BLE enviado: ${command}`);
-        } catch (writeError) {
-            console.warn('⚠️ Error con writeWithResponse, intentando writeWithoutResponse...');
-            try {
-                await characteristic.writeWithoutResponse(base64Data);
-                console.log(`✅ Comando BLE enviado (sin respuesta): ${command}`);
-            } catch (secondError) {
-                console.error('❌ Error en ambos métodos de escritura:', secondError);
-                throw new Error(`No se pudo escribir en la característica: ${secondError}`);
+            // Validaciones EXTRA robustas
+            if (!characteristic) {
+                console.error('❌ DEBUG - Characteristic es null/undefined');
+                throw new Error('Characteristic no disponible');
             }
+
+            if (!connectedDevice) {
+                console.error('❌ DEBUG - No hay dispositivo conectado');
+                throw new Error('Dispositivo no conectado');
+            }
+
+            console.log('🔍 DEBUG - Characteristic info:', {
+                uuid: characteristic.uuid,
+                serviceUUID: characteristic.serviceUUID,
+                isWritableWithResponse: characteristic.isWritableWithResponse,
+                isWritableWithoutResponse: characteristic.isWritableWithoutResponse
+            });
+
+            // Preparar mensaje
+            const commandData = {
+                command: command,
+                timestamp: Date.now(),
+                ...data
+            };
+
+            const message = JSON.stringify(commandData);
+            console.log('🔍 DEBUG - Mensaje JSON:', message);
+
+            // Usar Base64 robusto
+            const base64Data = stringToBase64.encode(message);
+            console.log('🔍 DEBUG - Base64 generado:', base64Data);
+            console.log('🔍 DEBUG - Longitud Base64:', base64Data.length);
+
+            // 🔄 ESTRATEGIA DE ESCRITURA MEJORADA
+            let writeSuccess = false;
+            let lastError = null;
+
+            // Intentar writeWithResponse primero
+            if (characteristic.isWritableWithResponse) {
+                try {
+                    console.log('🔍 DEBUG - Intentando writeWithResponse...');
+                    await characteristic.writeWithResponse(base64Data);
+                    console.log('✅ DEBUG - writeWithResponse exitoso');
+                    writeSuccess = true;
+                } catch (error) {
+                    console.warn('⚠️ DEBUG - Error writeWithResponse:', error);
+                    lastError = error;
+                }
+            }
+
+            // Fallback a writeWithoutResponse
+            if (!writeSuccess && characteristic.isWritableWithoutResponse) {
+                try {
+                    console.log('🔍 DEBUG - Intentando writeWithoutResponse...');
+                    await characteristic.writeWithoutResponse(base64Data);
+                    console.log('✅ DEBUG - writeWithoutResponse exitoso');
+                    writeSuccess = true;
+                } catch (error) {
+                    console.error('❌ DEBUG - Error writeWithoutResponse:', error);
+                    lastError = error;
+                }
+            }
+
+            if (!writeSuccess) {
+                console.error('💥 DEBUG - Ambos métodos de escritura fallaron');
+                throw new Error(`No se pudo escribir en la característica: ${lastError}`);
+            }
+
+            console.log('🎉 DEBUG - Comando enviado exitosamente');
+
+        } catch (error) {
+            console.error('💥 DEBUG - ERROR CRÍTICO en sendCommandToCharacteristic:', error);
+            console.error('💥 DEBUG - Stack:', error);
+            throw error;
         }
     };
 
-    const stringToBase64 = (str: string): string => {
+    const stringToBase64 = {
+        encode: (str: string): string => {
         // En React Native, podemos usar esta implementación
-        const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-        let result = '';
+        const base64Chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/=';
+        let output = '';
         let i = 0;
 
-        do {
+        str = encodeURIComponent(str); // Manejar caracteres especiales
+
+        while (i < str.length) {
             const a = str.charCodeAt(i++);
             const b = str.charCodeAt(i++);
             const c = str.charCodeAt(i++);
 
             const bits = (a << 16) | (b << 8) | c;
 
-            result += base64Chars.charAt((bits >> 18) & 63) +
+            output += base64Chars.charAt((bits >> 18) & 63) +
                 base64Chars.charAt((bits >> 12) & 63) +
                 base64Chars.charAt((bits >> 6) & 63) +
                 base64Chars.charAt(bits & 63);
-        } while (i < str.length);
-
-        // Añadir padding si es necesario
-        const padding = str.length % 3;
-        if (padding === 1) {
-            result = result.slice(0, -2) + '==';
-        } else if (padding === 2) {
-            result = result.slice(0, -1) + '=';
         }
 
-        return result;
-    };
+        // Padding
+        const padding = str.length % 3;
+        if (padding === 1) {
+            output = output.slice(0, -2) + '==';
+        } else if (padding === 2) {
+            output = output.slice(0, -1) + '=';
+        }
+
+        return output;
+    }
+};
 
 // Función para enviar comandos via Bluetooth Classic
     const sendClassicCommand = async (command: string, data?: any) => {
