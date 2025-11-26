@@ -19,7 +19,8 @@
         "monochromeImage": "./assets/icons/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "package": "com.mcu.vehiclectrl"
+      "package": "com.mcu.vehiclectrl",
+      "versionCode": 5
     },
     "web": {
       "output": "static",
