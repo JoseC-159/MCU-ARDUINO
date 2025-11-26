@@ -39,4 +39,15 @@ export const styles = StyleSheet.create({
     activeText: {
         color: '#ffffff',
     },
+    disabledTitle: {
+        color: '#6c757d',
+    },
+    disabledIcon: {
+        opacity: 0.4,
+    },
+    disabledButton: {
+        backgroundColor: '#f8f9fa',
+        borderColor: '#dee2e6',
+        opacity: 0.6,
+    },
 });

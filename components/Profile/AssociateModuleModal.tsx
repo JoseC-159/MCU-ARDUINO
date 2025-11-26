@@ -53,6 +53,14 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
         setSelectedModule(availableModules[0] || null);
     };
 
+    // 🔧 CORRECCIÓN: Filtrar vehículos sin módulo asociado
+    const vehiclesWithoutModule = vehicles.filter(vehicle => !vehicle.arduinoModule);
+
+    // 🔧 CORRECCIÓN: Crear keys únicas para los módulos
+    const getModuleKey = (moduleId: string, index: number) => {
+        return `module-${moduleId}-${index}`;
+    };
+
     return (
         <Modal
             visible={visible}
@@ -76,9 +84,9 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                             <>
                                 <View style={styles.section}>
                                     <Text style={styles.sectionTitle}>Módulos Disponibles</Text>
-                                    {availableModules.map(moduleId => (
+                                    {availableModules.map((moduleId, index) => (
                                         <TouchableOpacity
-                                            key={moduleId}
+                                            key={getModuleKey(moduleId, index)} // ✅ KEY ÚNICA
                                             style={[
                                                 styles.moduleOption,
                                                 selectedModule === moduleId && styles.moduleOptionSelected
@@ -86,20 +94,24 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                                             onPress={() => setSelectedModule(moduleId)}
                                         >
                                             <Text style={styles.moduleOptionText}>{moduleId}</Text>
+                                            <Text style={styles.moduleSubtext}>
+                                                {moduleId.includes('BLUETOOTH') ? '🔵 Bluetooth' :
+                                                    moduleId.includes('WIFI') ? '📶 WiFi' : '🔌 Módulo'}
+                                            </Text>
                                         </TouchableOpacity>
                                     ))}
                                 </View>
 
                                 <View style={styles.section}>
                                     <Text style={styles.sectionTitle}>Seleccionar Vehículo</Text>
-                                    {vehicles.length === 0 ? (
+                                    {vehiclesWithoutModule.length === 0 ? (
                                         <Text style={styles.noVehiclesText}>
                                             No hay vehículos sin módulo asociado
                                         </Text>
                                     ) : (
-                                        vehicles.map(vehicle => (
+                                        vehiclesWithoutModule.map(vehicle => (
                                             <TouchableOpacity
-                                                key={vehicle.id}
+                                                key={vehicle.id} // ✅ Vehicle.id ya es único
                                                 style={[
                                                     styles.vehicleOption,
                                                     selectedVehicleId === vehicle.id && styles.vehicleOptionSelected
@@ -110,6 +122,9 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                                                 <Text style={styles.vehicleDetails}>
                                                     {vehicle.model} • {vehicle.year}
                                                 </Text>
+                                                {vehicle.isDefault && (
+                                                    <Text style={styles.defaultBadge}>Predeterminado</Text>
+                                                )}
                                             </TouchableOpacity>
                                         ))
                                     )}
@@ -122,8 +137,15 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                         <TouchableOpacity style={styles.cancelButton} onPress={onClose}>
                             <Text style={styles.cancelButtonText}>Cancelar</Text>
                         </TouchableOpacity>
-                        {availableModules.length > 0 && vehicles.length > 0 && (
-                            <TouchableOpacity style={styles.submitButton} onPress={handleAssociate}>
+                        {availableModules.length > 0 && vehiclesWithoutModule.length > 0 && (
+                            <TouchableOpacity
+                                style={[
+                                    styles.submitButton,
+                                    (!selectedVehicleId || !selectedModule) && styles.submitButtonDisabled
+                                ]}
+                                onPress={handleAssociate}
+                                disabled={!selectedVehicleId || !selectedModule}
+                            >
                                 <Text style={styles.submitButtonText}>Asociar Módulo</Text>
                             </TouchableOpacity>
                         )}

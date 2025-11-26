@@ -3,7 +3,6 @@ import { View, ScrollView, Text} from 'react-native';
 import { styles } from './styles';
 import ControlButton from '@/components/arduino/Controlbutton';
 import { useConnectionManager } from '@/hooks/useConnectionManager';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import ConnectionMethodModal from '@/components/Connection/ConnectionMethodModal';
 import BluetoothConnection from '@/components/Connection/BluetoothConnection';
 import WifiConnection from '@/components/Connection/WifiConnection';
@@ -14,11 +13,11 @@ import { useAlert } from '@/contexts/AlertContext';
 
 
 const MainMenu: React.FC = () => {
-    const insets = useSafeAreaInsets();
     const [radioOn, setRadioOn] = useState(false);
     const [lightsOn, setLightsOn] = useState(false);
     const [acOn, setAcOn] = useState(false);
     const [doorsLocked, setDoorsLocked] = useState(false);
+    const [isSendingCommand, setIsSendingCommand] = useState(false);
     const [showManagementModal, setShowManagementModal] = useState(false);
     const { showAlert } = useAlert();
 
@@ -41,9 +40,11 @@ const MainMenu: React.FC = () => {
             return;
         }
 
+        if (isSendingCommand) return;
+        setIsSendingCommand(true);
+
         try {
             const result = await sendCommand(command);
-            showAlert('✅  Éxito', successMessage);
 
             // Actualizar estado local
             switch (command) {
@@ -60,6 +61,8 @@ const MainMenu: React.FC = () => {
             console.log('Respuesta del comando:', result);
         } catch (error: any) {
             showAlert('Error: ', error.message);
+        } finally {
+            setIsSendingCommand(false);
         }
     };
 
@@ -70,18 +73,19 @@ const MainMenu: React.FC = () => {
             return;
         }
 
+        if (isSendingCommand) return;
+        setIsSendingCommand(true);
+
         const command = doorsLocked ? 'UNLOCK' : 'LOCK';
-        const successMessage = doorsLocked
-            ? '🔓 Puertas desbloqueadas'
-            : '🔒 Puertas bloqueadas';
 
         try {
             const result = await sendCommand(command);
-            showAlert('✅ Éxito', successMessage);
             setDoorsLocked(!doorsLocked); // Cambiar estado
             console.log('Respuesta del comando puertas:', result);
         } catch (error: any) {
             showAlert('Error', error.message);
+        } finally {
+            setIsSendingCommand(false);
         }
     };
 
@@ -113,6 +117,7 @@ const MainMenu: React.FC = () => {
                         icon={require('../../../assets/icons/doors.png')}
                         onPress={handleDoorsControl}
                         isActive={doorsLocked}
+                        disabled={isSendingCommand || !isConnected}
                     />
 
                     <ControlButton
@@ -123,6 +128,7 @@ const MainMenu: React.FC = () => {
                             radioOn ? 'Radio apagada' : 'Radio encendida'
                         )}
                         isActive={radioOn}
+                        disabled={isSendingCommand || !isConnected}
                     />
 
                     <ControlButton
@@ -133,6 +139,7 @@ const MainMenu: React.FC = () => {
                             lightsOn ? 'Luces apagadas' : 'Luces encendidas'
                         )}
                         isActive={lightsOn}
+                        disabled={isSendingCommand || !isConnected}
                     />
 
                     <ControlButton
@@ -143,18 +150,21 @@ const MainMenu: React.FC = () => {
                             acOn ? 'A/C apagado' : 'A/C encendido'
                         )}
                         isActive={acOn}
+                        disabled={isSendingCommand || !isConnected}
                     />
 
                     <ControlButton
                         title="Ventanas"
                         icon={require('../../../assets/icons/windows.png')}
                         onPress={() => showAlert('Ventanas', 'Funcionalidad en desarrollo')}
+                        disabled={true}
                     />
 
                     <ControlButton
                         title="Motor"
                         icon={require('../../../assets/icons/engine.png')}
                         onPress={() => showAlert('Motor', 'Funcionalidad en desarrollo')}
+                        disabled={true}
                     />
                 </View>
             </ScrollView>

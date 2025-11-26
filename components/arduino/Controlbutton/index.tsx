@@ -7,24 +7,27 @@ interface ControlButtonProps {
     icon: any;
     onPress: () => void;
     isActive?: boolean;
+    disabled?: boolean;
 }
 
 const ControlButton: React.FC<ControlButtonProps> = ({
                                                          title,
                                                          icon,
                                                          onPress,
-                                                         isActive = false
+                                                         isActive = false,
+                                                         disabled = false
                                                      }) => {
     return (
         <TouchableOpacity
             onPress={onPress}
-            style={[styles.button, isActive && styles.activeButton]}
+            style={[styles.button, isActive && styles.activeButton, disabled && styles.disabledButton]}
+            disabled={disabled}
         >
             <Image
                 source={icon}
-                style={[styles.icon, isActive && styles.activeIcon]}
+                style={[styles.icon, isActive && styles.activeIcon, disabled && styles.disabledIcon]}
             />
-            <Text style={[styles.text, isActive && styles.activeText]}>
+            <Text style={[styles.text, isActive && styles.activeText, disabled && styles.disabledTitle]}>
                 {title}
             </Text>
         </TouchableOpacity>

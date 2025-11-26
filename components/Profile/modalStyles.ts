@@ -167,6 +167,27 @@ export const styles = StyleSheet.create({
         padding: 20,
     },
 
+    // AssociateModuleModal
+    moduleSubtext: {
+        fontSize: 12,
+        color: '#666',
+        marginTop: 2,
+    },
+    defaultBadge: {
+        fontSize: 10,
+        color: '#007AFF',
+        backgroundColor: '#E3F2FD',
+        paddingHorizontal: 6,
+        paddingVertical: 2,
+        borderRadius: 8,
+        marginTop: 4,
+        alignSelf: 'flex-start',
+    },
+    submitButtonDisabled: {
+        backgroundColor: '#CCCCCC',
+        opacity: 0.6,
+    },
+
     // Campo de entrada
     inputContainer: {
         marginBottom: 20,
