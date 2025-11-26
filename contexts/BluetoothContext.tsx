@@ -32,9 +32,12 @@ interface BluetoothContextType {
 }
 
 const defaultConfig: BluetoothConfig = {
-    serviceUUID: '0000ffe0-0000-1000-8000-00805f9b34fb',
-    txCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',
-    rxCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',
+    // SERVICIO NORDIC UART (común en ESP32 con Arduino IDE)
+    serviceUUID: '6e400001-b5a3-f393-e0a9-e50e24dcca9e',
+    // Característica TX (para enviar datos al ESP32)
+    txCharacteristicUUID: '6e400002-b5a3-f393-e0a9-e50e24dcca9e',
+    // Característica RX (para recibir datos del ESP32)
+    rxCharacteristicUUID: '6e400003-b5a3-f393-e0a9-e50e24dcca9e',
     useCustomUUIDs: false
 };
 

@@ -558,70 +558,97 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         }
 
         try {
-            // USAR UUIDs DEL CONTEXTO
-            const SERVICE_UUID = config.serviceUUID;
-            const CHARACTERISTIC_UUID = config.txCharacteristicUUID;
-
             console.log(`🔧 Enviando comando BLE: ${command}`);
-            console.log(`🔧 Usando UUIDs - Servicio: ${SERVICE_UUID}, Característica: ${CHARACTERISTIC_UUID}`);
 
             // Obtener el dispositivo conectado
             const device = await bleManager.connectToDevice(connectedDevice.id);
             await device.discoverAllServicesAndCharacteristics();
 
-            // Buscar el servicio y característica usando los UUIDs del contexto
+            // OBTENER TODOS LOS SERVICIOS DISPONIBLES
             const services = await device.services();
-            const service = services.find((s: any) => s.uuid.toLowerCase() === SERVICE_UUID.toLowerCase());
+            console.log('📋 Todos los servicios disponibles:', services.map((s: any) => s.uuid));
 
-            if (!service) {
-                console.warn(`⚠️ Servicio no encontrado: ${SERVICE_UUID}`);
-                console.log(`📋 Servicios disponibles:`, services.map((s: any) => s.uuid));
+            // BUSCAR SERVICIO POR PRIORIDAD
+            let targetService = null;
+            let targetCharacteristic = null;
 
-                // Intentar con el primer servicio disponible como fallback
-                const fallbackService = services[0];
-                if (!fallbackService) {
-                    throw new Error('No se encontraron servicios BLE');
-                }
-
-                console.log(`🔄 Usando servicio fallback: ${fallbackService.uuid}`);
-
-                // Buscar característica en el servicio fallback
-                const characteristics = await fallbackService.characteristics();
-                const characteristic = characteristics.find((c: any) =>
-                    c.uuid.toLowerCase() === CHARACTERISTIC_UUID.toLowerCase()
-                ) || characteristics[0]; // Fallback a primera característica
-
-                if (!characteristic) {
-                    throw new Error('No se encontraron características BLE');
-                }
-
-                await sendCommandToCharacteristic(characteristic, command, data);
-                return;
-            }
-
-            // Servicio encontrado - buscar característica
-            const characteristics = await service.characteristics();
-            const characteristic = characteristics.find((c: any) =>
-                c.uuid.toLowerCase() === CHARACTERISTIC_UUID.toLowerCase()
+            // 1. Primero intentar con el servicio configurado
+            targetService = services.find((s: any) =>
+                s.uuid.toLowerCase() === config.serviceUUID.toLowerCase()
             );
 
-            if (!characteristic) {
-                console.warn(`⚠️ Característica no encontrada: ${CHARACTERISTIC_UUID}`);
-                console.log(`📋 Características disponibles:`, characteristics.map((c: any) => c.uuid));
-
-                // Usar primera característica como fallback
-                const fallbackCharacteristic = characteristics[0];
-                if (!fallbackCharacteristic) {
-                    throw new Error('No se encontraron características en el servicio');
-                }
-
-                console.log(`🔄 Usando característica fallback: ${fallbackCharacteristic.uuid}`);
-                await sendCommandToCharacteristic(fallbackCharacteristic, command, data);
-                return;
+            // 2. Si no existe, buscar servicio Nordic UART (común en ESP32)
+            if (!targetService) {
+                console.log('🔍 Buscando servicio Nordic UART...');
+                targetService = services.find((s: any) =>
+                    s.uuid.toLowerCase() === '6e400001-b5a3-f393-e0a9-e50e24dcca9e'
+                );
             }
 
-            // Enviar comando a la característica encontrada
-            await sendCommandToCharacteristic(characteristic, command, data);
+            // 3. Si no, usar el primer servicio que no sea estándar
+            if (!targetService) {
+                console.log('🔍 Buscando primer servicio personalizado...');
+                const standardServices = [
+                    '00001800-0000-1000-8000-00805f9b34fb',
+                    '00001801-0000-1000-8000-00805f9b34fb',
+                    '0000180a-0000-1000-8000-00805f9b34fb'
+                ];
+                targetService = services.find((s: any) =>
+                    !standardServices.includes(s.uuid.toLowerCase())
+                );
+            }
+
+            if (!targetService) {
+                console.error('❌ No se encontró ningún servicio adecuado');
+                console.log('📋 Servicios disponibles:', services.map((s: any) => s.uuid));
+                throw new Error('No se encontró un servicio BLE compatible');
+            }
+
+            console.log(`✅ Usando servicio: ${targetService.uuid}`);
+
+            // OBTENER CARACTERÍSTICAS DEL SERVICIO SELECCIONADO
+            const characteristics = await targetService.characteristics();
+            console.log(`📋 Características disponibles en ${targetService.uuid}:`,
+                characteristics.map((c: any) => c.uuid));
+
+            // BUSCAR CARACTERÍSTICA PARA ESCRITURA
+            // 1. Primero por UUID configurado
+            targetCharacteristic = characteristics.find((c: any) =>
+                c.uuid.toLowerCase() === config.txCharacteristicUUID.toLowerCase()
+            );
+
+            // 2. Si no, buscar característica TX de Nordic UART
+            if (!targetCharacteristic) {
+                targetCharacteristic = characteristics.find((c: any) =>
+                    c.uuid.toLowerCase() === '6e400002-b5a3-f393-e0a9-e50e24dcca9e'
+                );
+            }
+
+            // 3. Si no, buscar cualquier característica escribible
+            if (!targetCharacteristic) {
+                targetCharacteristic = characteristics.find((c: any) =>
+                    c.isWritableWithResponse || c.isWritableWithoutResponse
+                );
+            }
+
+            if (!targetCharacteristic) {
+                console.error('❌ No se encontró característica escribible');
+                console.log('📋 Características:', characteristics.map((c: any) => ({
+                    uuid: c.uuid,
+                    writableWithResponse: c.isWritableWithResponse,
+                    writableWithoutResponse: c.isWritableWithoutResponse
+                })));
+                throw new Error('No se encontró una característica para enviar comandos');
+            }
+
+            console.log(`✅ Usando característica: ${targetCharacteristic.uuid}`);
+            console.log(`🔧 Propiedades:`, {
+                writableWithResponse: targetCharacteristic.isWritableWithResponse,
+                writableWithoutResponse: targetCharacteristic.isWritableWithoutResponse
+            });
+
+            // ENVIAR COMANDO
+            await sendCommandToCharacteristic(targetCharacteristic, command, data);
 
         } catch (error) {
             console.error('❌ Error enviando comando BLE:', error);
