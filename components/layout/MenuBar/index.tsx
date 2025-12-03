@@ -1,4 +1,3 @@
-// components/layout/MenuBar/index.tsx
 import React from 'react';
 import { View, Text, TouchableOpacity, Modal} from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -36,6 +35,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
                                          }) => {
     const insets = useSafeAreaInsets();
 
+    // Secciones del menú desplegable
     const menuSections: { title: string; items: MenuItem[] }[] = [
         {
             title: 'Gestionar Usuario',
@@ -115,7 +115,7 @@ const MenuBar: React.FC<MenuBarProps> = ({
 
                     {/* Contenido del menú */}
                     <View style={styles.menuContent}>
-                        {menuSections.map((section, sectionIndex) => (
+                        {menuSections.map((section) => (
                             <View key={section.title} style={styles.section}>
                                 <Text style={styles.sectionTitle}>{section.title}</Text>
                                 {section.items.map((item, itemIndex) => (
@@ -143,9 +143,9 @@ const MenuBar: React.FC<MenuBarProps> = ({
                         ))}
                     </View>
 
-                    {/* Footer */}
+                    {/* Footer de la página */}
                     <View style={styles.footer}>
-                        <Text style={styles.versionText}>MCU v1.4.0</Text>
+                        <Text style={styles.versionText}>MCU v1.0.1</Text>
                     </View>
                 </View>
             </TouchableOpacity>

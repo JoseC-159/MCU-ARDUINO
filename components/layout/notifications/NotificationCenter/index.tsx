@@ -51,6 +51,7 @@ const NotificationCenter: React.FC<NotificationCenterProps> = ({
                     </View>
 
                     <ScrollView style={styles.content}>
+
                         {/* Notificaciones no leídas */}
                         {unreadNotifications.length > 0 && (
                             <View>

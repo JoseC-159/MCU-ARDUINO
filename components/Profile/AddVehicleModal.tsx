@@ -5,8 +5,7 @@ import {
     TextInput,
     TouchableOpacity,
     Modal,
-    ScrollView,
-    Alert
+    ScrollView
 } from 'react-native';
 import { styles } from './modalStyles';
 import { useAlert } from '@/contexts/AlertContext';
@@ -35,6 +34,7 @@ const AddVehicleModal: React.FC<AddVehicleModalProps> = ({
         year: ''
     });
 
+    // Enviar datos del vehículo a registrar
     const handleSubmit = () => {
         if (!formData.name.trim() || !formData.model.trim() || !formData.year.trim()) {
             showAlert('Error', 'Por favor completa todos los campos');

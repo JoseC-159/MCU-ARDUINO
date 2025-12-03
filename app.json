@@ -2,7 +2,7 @@
   "expo": {
     "name": "MCU",
     "slug": "MCU",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/icons/mcu-icon.png",
     "scheme": "mcu",
@@ -13,8 +13,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/icons/android-icon-foreground.png",
+        "backgroundColor": "#FFFFFF",
+        "foregroundImage": "./assets/icons/mcu-icon.png",
         "backgroundImage": "./assets/icons/android-icon-background.png",
         "monochromeImage": "./assets/icons/android-icon-monochrome.png"
       },
@@ -44,6 +44,11 @@
       ],
       "expo-font"
     ],
+    "splash": {
+      "image": "./assets/icons/M-icon.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#ffffff"
+    },
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true

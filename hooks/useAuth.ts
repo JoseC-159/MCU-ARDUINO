@@ -11,6 +11,7 @@ import { auth, db } from '@/config/firebase';
 import { doc, getDoc } from 'firebase/firestore';
 import { useAuthContext } from '@/contexts/AuthContext';
 
+// Gestión de errores habituales
 const getFirebaseAuthErrorMessage = (errorCode: string): string => {
     const errorMessages: { [key: string]: string } = {
         'auth/email-already-in-use': 'Este email ya está registrado',
@@ -33,26 +34,20 @@ export const useAuth = () => {
     const [error, setError] = useState<string | null>(null);
     const { refreshUserData } = useAuthContext();
 
+    // Gestionar inicio de sesión
     const login = async (email: string, password: string) => {
         setLoading(true);
         setError(null);
 
         try {
-            console.log('🔐 Intentando login con:', email);
-
-            // ✅ SOLO autenticación con Firebase Auth
             const userCredential = await signInWithEmailAndPassword(auth, email, password);
             const user = userCredential.user;
 
-            console.log('✅ Login exitoso. User ID:', user.uid);
-
-            // Refrescar datos del usuario en el contexto
             await refreshUserData();
 
             return user;
 
         } catch (error: any) {
-            console.error('❌ Error en login:', error.code, error.message);
 
             let errorMessage = 'Error al iniciar sesión';
 
@@ -80,6 +75,7 @@ export const useAuth = () => {
         }
     };
 
+    // Gestionar registro del usuario
     const register = async (name: string, email: string, password: string): Promise<void> => {
         try {
             setLoading(true);
@@ -89,7 +85,6 @@ export const useAuth = () => {
             if (userCredential.user) {
                 await sendEmailVerification(userCredential.user);
 
-                // También puedes guardar el nombre en Firestore si lo necesitas
                 await updateProfile(userCredential.user, {
                     displayName: name
                 });
@@ -102,6 +97,7 @@ export const useAuth = () => {
         }
     };
 
+    // Reestablecer contraseña
     const resetPassword = async (email: string): Promise<void> => {
         try {
             setLoading(true);
@@ -129,7 +125,7 @@ export const useAuth = () => {
         }
     };
 
-    // Función para envio de verificación
+    // Función para envio de verificación (WIP)
     const resendVerificationEmail = async (): Promise<void> => {
         if (auth.currentUser) {
             await sendEmailVerification(auth.currentUser);

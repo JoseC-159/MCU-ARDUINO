@@ -4,7 +4,7 @@ import {getFirestore} from "firebase/firestore";
 import {
     initializeAuth,
     // @ts-ignore
-    getReactNativePersistence, getAuth
+    getReactNativePersistence
 } from 'firebase/auth';
 import { getFunctions } from 'firebase/functions';
 import { getStorage } from 'firebase/storage';

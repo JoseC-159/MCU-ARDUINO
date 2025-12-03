@@ -6,9 +6,11 @@ let BleManager: any = null;
 let isBleLibraryAvailable = false;
 
 try {
+    // eslint-disable-next-line @typescript-eslint/no-require-imports
     const bleModule = require('react-native-ble-plx');
     BleManager = bleModule.BleManager;
     isBleLibraryAvailable = true;
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 } catch (error) {
     console.warn('react-native-ble-plx no disponible');
 }
@@ -42,6 +44,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
 
     const isConnected = connectedDevice !== null;
 
+    // Gestión de conexión BLE
     useEffect(() => {
         if (isBleAvailable.current && BleManager) {
             try {
@@ -57,6 +60,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
                     stateSubscription.remove();
                     manager.destroy();
                 };
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             } catch (error) {
                 isBleAvailable.current = false;
                 setBluetoothEnabled(true);
@@ -66,6 +70,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         }
     }, []);
 
+    // Solicitar permisos para activar bluetooth
     const requestPermissions = async (): Promise<boolean> => {
         if (!isBleAvailable.current) return true;
 
@@ -84,6 +89,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
                 return Object.values(results).every(
                     result => result === PermissionsAndroid.RESULTS.GRANTED
                 );
+            // eslint-disable-next-line @typescript-eslint/no-unused-vars
             } catch (error) {
                 return false;
             }
@@ -91,10 +97,12 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         return true;
     };
 
+    // Escanear dispositivos bluetooth
     const scanDevices = useCallback(async () => {
         const hasPermissions = await requestPermissions();
         if (!hasPermissions) throw new Error('Permisos de Bluetooth denegados');
 
+        // Para debugging: Dispositivos de simulación
         if (!isBleAvailable.current || !bleManager) {
             return simulateBluetoothScan();
         }
@@ -108,11 +116,13 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         try {
             await scanBLEDevices();
             setTimeout(() => stopScan(), 15000);
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             simulateBluetoothScan();
         }
     }, [bluetoothEnabled, bleManager]);
 
+    // Escanear dispositivos BLE
     const scanBLEDevices = useCallback(async () => {
         if (!bleManager) return;
 
@@ -153,6 +163,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         setTimeout(() => bleManager?.stopDeviceScan(), 10000);
     }, [bleManager]);
 
+    // Para debugging: escanear dispositivos simulados
     const simulateBluetoothScan = async () => {
         setIsScanning(true);
         setDevices([]);
@@ -169,11 +180,13 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         setTimeout(() => setIsScanning(false), 2000);
     };
 
+    // Detener Escaneo
     const stopScan = useCallback(() => {
         bleManager?.stopDeviceScan();
         setIsScanning(false);
     }, [bleManager]);
 
+    // Conectar a un dispositivo
     const connectToDevice = useCallback(async (deviceId: string) => {
         const device = devices.find(d => d.id === deviceId);
         const deviceType = device?.type;
@@ -198,11 +211,13 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
             } else {
                 return simulateConnection(deviceId);
             }
+        // eslint-disable-next-line @typescript-eslint/no-unused-vars
         } catch (error) {
             return simulateConnection(deviceId);
         }
     }, [bleManager, devices]);
 
+    // Para debugging: Simular conexión
     const simulateConnection = async (deviceId: string): Promise<BluetoothDevice> => {
         await new Promise(resolve => setTimeout(resolve, 1500));
 
@@ -217,6 +232,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         return connectedDeviceInfo;
     };
 
+    // Desconectar dispositivo conectado desde BLE
     const disconnectDevice = useCallback(async () => {
         if (connectedDevice && connectedDevice.type === 'ble' && bleManager && isBleAvailable.current) {
             try {
@@ -228,6 +244,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         setConnectedDevice(null);
     }, [connectedDevice, bleManager]);
 
+    // Enviar comandos al arduino
     const sendCommand = useCallback(async (command: string, data?: any) => {
         if (!connectedDevice) throw new Error('No hay dispositivo conectado');
 
@@ -255,7 +272,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
                 };
             }
 
-            // Para otros comandos, solo simulación
+            // Para otros comandos, solo simulación (WIP)
             await new Promise(resolve => setTimeout(resolve, 300));
 
             return {
@@ -270,6 +287,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         }
     }, [connectedDevice, bleManager, effectiveConfig]);
 
+    // Enviar comando desde BLE
     const sendBLECommand = async (command: string, config: BluetoothConfig, data?: any) => {
         if (!connectedDevice || !bleManager) throw new Error('BLE no disponible');
 
@@ -292,7 +310,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
             ) || characteristics.find((c: any) =>
                 c.uuid.toLowerCase() === '6e400002-b5a3-f393-e0a9-e50e24dcca9e'
             ) || characteristics.find((c: any) =>
-                c.isWritableWithResponse || c.isWritableWithoutResponse
+                c.isWritableWithResponse || c.wisWritableWithoutResponse
             );
 
             if (!targetCharacteristic) throw new Error('No se encontró una característica para enviar comandos');
@@ -303,6 +321,7 @@ export const useBluetooth = (bluetoothConfig?: BluetoothConfig) => {
         }
     };
 
+    // Enviar comando con formato especial
     const sendCommandToCharacteristic = async (characteristic: any, command: string, data?: any) => {
         try {
             const message = command + '\n';

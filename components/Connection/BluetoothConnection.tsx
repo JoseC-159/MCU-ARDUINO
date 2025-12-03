@@ -54,12 +54,14 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         };
     }, [visible]);
 
+    // Abrir modal de configuración avanzada del arduino
     const handleOpenAdvancedConfig = () => {
         setSelectedDeviceForConfig(connectedDevice?.id || null);
         setShowConfigModal(true);
         setShowDeviceManagement(false);
     };
 
+    // Escanear dispositivos bluetooth cercanos
     const handleScanDevices = async () => {
         try {
             setHasScanned(true);
@@ -70,6 +72,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         }
     };
 
+    // Conectar con un dispositivo bluetooth
     const handleConnect = async (deviceId: string) => {
         try {
             await connectToDevice(deviceId);
@@ -81,6 +84,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         }
     };
 
+    // Detener escaneo
     const handleStopScan = async () => {
         try {
             await stopScan();
@@ -89,13 +93,13 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         }
     };
 
+    // Cerrar modal de conexión
     const handleClose = () => {
         stopScan();
         onClose();
     };
 
-
-
+    // Modal de 'Conectado'
     const renderConnectedState = () => {
         return (
             <Modal
@@ -143,7 +147,6 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                         <TouchableOpacity
                             style={styles.actionButton}
                             onPress={() => {
-                                // Aquí podrías agregar alguna acción específica
                                 Alert.alert('Acción', 'Funcionalidad en desarrollo');
                             }}
                         >
@@ -287,7 +290,7 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
                 onOpenAdvancedConfig={handleOpenAdvancedConfig}
             />
 
-            {/* Modal de Configuración Avanzada - ESTE DEBE ESTAR EN EL NIVEL MÁS ALTO */}
+            {/* Modal de Configuración Avanzada - ESTE ESTA EN EL NIVEL MÁS ALTO */}
             <BluetoothConfigModal
                 visible={showConfigModal}
                 onClose={() => setShowConfigModal(false)}
@@ -296,7 +299,6 @@ const BluetoothConnection: React.FC<BluetoothConnectionProps> = ({
         </>
     );
 };
-
 
 
 const styles =  StyleSheet.create({
@@ -329,6 +331,7 @@ const styles =  StyleSheet.create({
     disconnectButtonText: {
         color: '#fff',
     },
+
     // Estado de conexión
     connectionStatus: {
         flexDirection: 'row',
@@ -628,6 +631,7 @@ const styles =  StyleSheet.create({
     disconnectSubtitle: {
         color: '#dc3545',
     },
+
     //Modal botón de acción
     footer: {
         padding: 16,
@@ -647,7 +651,6 @@ const styles =  StyleSheet.create({
         fontWeight: '600',
         fontSize: 16,
     },
-
 });
 
 export default BluetoothConnection;

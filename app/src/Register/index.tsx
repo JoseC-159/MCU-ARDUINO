@@ -36,6 +36,7 @@ const Register: React.FC = () => {
         confirmPassword: '',
     });
 
+    // Manejar Requerimientos de los datos
     const validateForm = (): boolean => {
         const newErrors = {
             name: '',
@@ -70,6 +71,7 @@ const Register: React.FC = () => {
         return !Object.values(newErrors).some(error => error !== '');
     };
 
+    // Registrar al usuario
     const handleRegister = async () => {
         if (!validateForm()) return;
 
@@ -87,6 +89,7 @@ const Register: React.FC = () => {
         }
     };
 
+    // Gestionar el ingreso de texto
     const handleInputChange = (field: keyof typeof formData, value: string) => {
         setFormData(prev => ({
             ...prev,

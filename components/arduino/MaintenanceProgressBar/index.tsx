@@ -31,6 +31,7 @@ const MaintenanceProgressBar: React.FC<MaintenanceProgressBarProps> = ({
                                                                            observaciones,
                                                                            onPress,
                                                                        }) => {
+    // Obtención de color de estado por criticidad
     const getStatusColor = () => {
         switch (status) {
             case 'critical': return '#e74c3c';
@@ -40,6 +41,7 @@ const MaintenanceProgressBar: React.FC<MaintenanceProgressBarProps> = ({
         }
     };
 
+    // Obtención de texto de estado por criticidad.
     const getStatusText = () => {
         switch (status) {
             case 'critical': return 'Mantenimiento Requerido';
@@ -49,10 +51,12 @@ const MaintenanceProgressBar: React.FC<MaintenanceProgressBarProps> = ({
         }
     };
 
+    // Establecer formato de km
     const formatKm = (km: number) => {
         return km.toLocaleString('es-ES') + ' km';
     };
 
+    // Establecer formato de Fecha
     const formatDate = (date: Date) => {
         return date.toLocaleDateString('es-ES');
     };

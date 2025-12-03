@@ -17,7 +17,6 @@ import AddVehicleModal from '@/components/Profile/AddVehicleModal';
 import AssociateModuleModal from '@/components/Profile/AssociateModuleModal';
 import EditPhoneModal from '@/components/Profile/EditPhoneModal';
 import { vehicleService, Vehicle, CreateVehicleData } from '@/services/vehicleService';
-import { profileStyles } from '@/components/Profile/modalStyles';
 
 const Profile: React.FC = () => {
     const { userData, isAuthenticated, updateUserPhone } = useAuthContext();
@@ -31,7 +30,7 @@ const Profile: React.FC = () => {
     const [selectedVehicle, setSelectedVehicle] = useState<Vehicle | null>(null);
     const [availableModules, setAvailableModules] = useState<string[]>([]);
 
-    // Cargar vehículos del usuario (simulación)
+    // Cargar vehículos del usuario (simulación debugging)
     useEffect(() => {
         const loadUserVehicles = async () => {
           if (!userData?.uid) return;
@@ -81,10 +80,12 @@ const Profile: React.FC = () => {
         }
     }, [connectedDevice, connectionType, vehicles]);
 
+    // Actualizar número en la interfaz
     const handleUpdatePhone = async (phone: string) => {
         await updateUserPhone(phone);
     };
 
+    // Añadir vehículo nuevo al usuario
     const handleAddVehicle = async (vehicleData: CreateVehicleData) => {
         if (!userData?.uid) {
           Alert.alert('Error', 'Usuario no autenticado');
@@ -101,6 +102,7 @@ const Profile: React.FC = () => {
         }
     };
 
+    // Anexar entre el dispositivo arduino y el vehículo a manejar
     const handleAssociateModule = async (vehicleId: string, moduleId: string) => {
         try {
             await vehicleService.updateVehicle(vehicleId, { arduinoModule: moduleId });
@@ -119,6 +121,7 @@ const Profile: React.FC = () => {
         }
     };
 
+    // Eliminar un vehículo ya añadido
     const handleRemoveVehicle = async (vehicleId: string) => {
         Alert.alert(
             'Eliminar Vehículo',
@@ -142,6 +145,7 @@ const Profile: React.FC = () => {
         );
     };
 
+    // Establecer un auto como predeterminado
     const handleSetDefault = async (vehicleId: string) => {
         if (!userData?.uid) return;
 
@@ -287,13 +291,14 @@ const Profile: React.FC = () => {
                     </View>
                 </ScrollView>
 
-                {/* Modales */}
+                {/* Modal de añadir vehículo */}
                 <AddVehicleModal
                     visible={isAddVehicleModalVisible}
                     onClose={() => setAddVehicleModalVisible(false)}
                     onAddVehicle={handleAddVehicle}
                 />
 
+                {/* Modal de anexar vehículo */}
                 <AssociateModuleModal
                     visible={isAssociateModalVisible}
                     onClose={() => setAssociateModalVisible(false)}
@@ -303,6 +308,7 @@ const Profile: React.FC = () => {
                     selectedVehicle={selectedVehicle}
                 />
 
+                {/* Modal de editar teléfono */}
                 <EditPhoneModal
                   visible={isEditPhoneModalVisible}
                   onClose={() => setEditPhoneModalVisible(false)}

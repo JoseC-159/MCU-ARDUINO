@@ -15,8 +15,9 @@ const WifiConnection: React.FC<WifiConnectionProps> = ({
                                                        }) => {
     const [ipAddress, setIpAddress] = useState('192.168.1.100');
     const [port, setPort] = useState('80');
-    const { connectToDevice, isConnecting, connectedDevice } = useWifi();
+    const { connectToDevice, isConnecting } = useWifi();
 
+    // Conectar a través de wifi
     const handleConnect = async () => {
         if (!ipAddress.trim()) {
             Alert.alert('Error', 'Por favor ingresa una dirección IP válida');

@@ -29,23 +29,27 @@ const BluetoothConfigModal: React.FC<BluetoothConfigModalProps> = ({
     const [formData, setFormData] = useState(bluetoothConfig);
     const [isTesting, setIsTesting] = useState(false);
 
+    // Configuración especial de bluetooth
     useEffect(() => {
         if (visible) {
             setFormData(bluetoothConfig);
         }
     }, [visible, bluetoothConfig]);
 
+    // Guardar configuración del UUID del dispositivo arduino
     const handleSave = () => {
         updateBluetoothConfig(formData);
         onClose();
         Alert.alert('✅ Configuración guardada', 'Los nuevos UUIDs se aplicarán en la próxima conexión.');
     };
 
+    // Reestablecer configuración de arduino
     const handleReset = () => {
         setFormData(defaultConfig);
         Alert.alert('🔄 Configuración restablecida', 'Se han cargado los valores por defecto.');
     };
 
+    // Probar conexión (para modo debug)
     const handleTestConnection = async () => {
         if (!selectedDeviceId) {
             Alert.alert('❌ Error', 'Selecciona un dispositivo primero para probar la conexión.');
@@ -67,6 +71,7 @@ const BluetoothConfigModal: React.FC<BluetoothConfigModalProps> = ({
         }
     };
 
+    // Configuraciones predeterminadas genéricas
     const defaultConfig = {
         serviceUUID: '0000ffe0-0000-1000-8000-00805f9b34fb',
         txCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',

@@ -2,7 +2,6 @@ import { useState, useEffect, useCallback } from 'react';
 import { functions } from '@/config/firebase';
 import { httpsCallable } from 'firebase/functions';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import {getMaintenanceData} from "@/functions/lib";
 
 export interface MaintenanceItem {
     id: string;
@@ -41,7 +40,7 @@ export const useMaintenanceData = () => {
     const [error, setError] = useState<string | null>(null);
     const [vehicleData, setVehicleData] = useState<VehicleData | null>(null);
 
-    //Cargar de vehiculos
+    // Cargar de vehiculos
     const loadVehicleData = useCallback(async (): Promise<VehicleData> => {
         try {
             const stored = await AsyncStorage.getItem(STORAGE_KEYS.VEHICLE_DATA);
@@ -54,7 +53,7 @@ export const useMaintenanceData = () => {
                 };
             }
 
-            // Datos por defecto si no existen datos guardados
+            // Datos por defecto
             const defaultData: VehicleData = {
                 initialKm: 0,
                 initialDate: new Date(),
@@ -70,6 +69,7 @@ export const useMaintenanceData = () => {
         }
     }, []);
 
+    // Guardar datos del vehículo
     const saveVehicleData = useCallback(async (data: VehicleData) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.VEHICLE_DATA, JSON.stringify(data));
@@ -155,12 +155,11 @@ export const useMaintenanceData = () => {
                     return null;
                 }
 
-                // EXTRAER INTERVALOS DE MANTENIMIENTO DE LAS OBSERVACIONES
-                let maintenanceIntervalKm = 10000; // Valor por defecto
-                let maintenanceIntervalMonths = 12; // Valor por defecto
+                // valores por defecto iniciales
+                let maintenanceIntervalKm = 10000;
+                let maintenanceIntervalMonths = 12;
 
                 if (item.observaciones && item.observaciones !== '-') {
-                    // Buscar patrones como "Reemplazo cada 5000km o 2 meses"
                     const kmMatch = item.observaciones.match(/(\d+)\s*km/);
                     const monthsMatch = item.observaciones.match(/(\d+)\s*meses?/);
 
@@ -219,7 +218,7 @@ export const useMaintenanceData = () => {
         }
     }, [loadVehicleData, calculateMonthsFromStart]);
 
-// Función auxiliar para determinar la acción recomendada
+    // Función auxiliar para determinar la acción recomendada
     const getRecommendedAction = (observaciones: string, status: string): string => {
         if (status === 'critical') return 'MANTENIMIENTO URGENTE REQUERIDO';
         if (status === 'warning') return 'Próximo a mantenimiento';
@@ -231,32 +230,27 @@ export const useMaintenanceData = () => {
         return 'En buen estado - Seguir plan de mantenimiento';
     };
 
+    // Restablecimiento de valores
     const refreshData = useCallback(async () => {
         try {
             setLoading(true);
             setError(null);
 
-            // Cargar datos del vehículo primero
             const currentVehicleData = await loadVehicleData();
-            console.log('✅ Datos del vehicle data: ', currentVehicleData);
             setVehicleData(currentVehicleData);
 
-            // Intentar obtener datos reales de BigQuery
             try {
                 const getMaintenanceDataFn = httpsCallable(functions, 'getMaintenanceData');
                 const maintenanceRes = await getMaintenanceDataFn({});
 
-                // CORRECCIÓN: Acceder correctamente a los datos
                 if (maintenanceRes.data && typeof maintenanceRes.data === 'object') {
 
-                    // Hacer el cast correcto para TypeScript
                     const responseData = maintenanceRes.data as { success: boolean; data: any[] };
 
                     if (responseData.success === true && Array.isArray(responseData.data)) {
                         const rawData = responseData.data;
 
                         if (Array.isArray(rawData) && rawData.length > 0) {
-                            console.log('✅ Datos válidos encontrados, procesando...');
                             const processedData = await processBigQueryData(rawData);
                             setMaintenanceItems(processedData);
                             console.log('✅ Datos de BigQuery procesados correctamente');
@@ -290,7 +284,7 @@ export const useMaintenanceData = () => {
         }
     }, [loadVehicleData, processBigQueryData, getExampleData]);
 
-    // Inicializar datos del vehículo si no existen
+    // Inicializar datos del vehículo
     const initializeVehicleData = useCallback(async (initialKm: number = 0, initialDate: Date = new Date()) => {
         const vehicleData: VehicleData = {
             initialKm,
@@ -302,6 +296,7 @@ export const useMaintenanceData = () => {
         return vehicleData;
     }, [saveVehicleData]);
 
+    // Efecto para refrescar la pestaña
     useEffect(() => {
         refreshData();
     }, [refreshData]);

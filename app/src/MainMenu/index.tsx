@@ -34,6 +34,8 @@ const MainMenu: React.FC = () => {
         handleConnected,
     } = useConnectionManager();
 
+
+    // Envío de los comandos al arduino
     const handleCommand = async (command: string, successMessage: string) => {
         if (!isConnected) {
             showAlert('Error', 'No hay dispositivo conectado');
@@ -80,7 +82,8 @@ const MainMenu: React.FC = () => {
 
         try {
             const result = await sendCommand(command);
-            setDoorsLocked(!doorsLocked); // Cambiar estado
+            //Empieza como True (doorsLocked)
+            setDoorsLocked(!doorsLocked);
             console.log('Respuesta del comando puertas:', result);
         } catch (error: any) {
             showAlert('Error', error.message);
@@ -169,7 +172,7 @@ const MainMenu: React.FC = () => {
                 </View>
             </ScrollView>
 
-            {/* Modal de Selección de Método */}
+            {/* Modal de Selección del Método */}
             <ConnectionMethodModal
                 visible={showMethodModal}
                 onClose={closeConnectionModal}

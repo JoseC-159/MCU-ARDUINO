@@ -29,7 +29,7 @@ const StatusMenu: React.FC = () => {
     const { connectedDevice } = useBluetoothContext();
     const [refreshing, setRefreshing] = useState(false);
 
-    // Inicializar datos del vehículo si es la primera vez
+    // Inicializar datos del vehículo (solo funciona la primera vez)
     useEffect(() => {
         const initializeIfNeeded = async () => {
             if (!vehicleData) {
@@ -54,19 +54,21 @@ const StatusMenu: React.FC = () => {
                 addNotification({
                     title: '⚠️ Mantenimiento Próximo',
                     message: `${item.componente} requerirá mantenimiento pronto`,
-                    type: 'warning', // 'warning' ya era válido
+                    type: 'warning',
                     maintenanceItemId: item.id,
                 });
             }
         });
     }, [maintenanceItems, addNotification]);
 
+    // Refrescar los datos de la pestaña
     const onRefresh = async () => {
         setRefreshing(true);
         await refreshData();
         setRefreshing(false);
     };
 
+    // Mostrar datos de cada mantenimiento
     const handleMaintenancePress = (item: any) => {
         Alert.alert(
             `Detalles de ${item.componente}`,
@@ -80,6 +82,7 @@ const StatusMenu: React.FC = () => {
         );
     };
 
+    // Actualizar datos de kilometraje empleado (WIP).
     const handleUpdateKm = async () => {
         Alert.prompt(
             'Actualizar Kilometraje',
@@ -142,7 +145,7 @@ const StatusMenu: React.FC = () => {
                     )}
                 </View>
 
-                {/*Modal de conteo de estados*/}
+                {/* Modal de conteo de estados */}
                 <View style={styles.statsContainer}>
                     <View style={styles.statItem}>
                         <Text style={styles.statValue}>
@@ -164,7 +167,7 @@ const StatusMenu: React.FC = () => {
                     </View>
                 </View>
 
-                {/*Modal de datos de km y meses*/}
+                {/* Modal de datos de km y meses */}
                 <View style={styles.statsContainer}>
                     {vehicleData && (
                         <View style={styles.vehicleInfo}>

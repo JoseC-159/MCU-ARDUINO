@@ -5,10 +5,10 @@ export interface BluetoothDevice {
     name: string;
     localName?: string;
     isConnected?: boolean;
-    type?: 'ble' | 'classic' | 'simulated'; // Agregar tipo para consistencia
+    type?: 'ble' | 'classic' | 'simulated';
 }
 
-// Simulador de dispositivos BLE (SOLO PARA PRUEBAS)
+// Simulador de dispositivos BLE (Solo para debug)
 const SIMULATED_DEVICES: BluetoothDevice[] = [
     {
         id: 'arduino-esp32-001',
@@ -30,7 +30,7 @@ const SIMULATED_DEVICES: BluetoothDevice[] = [
     },
 ];
 
-// Simular configuración Bluetooth para testing
+// Simular configuración Bluetooth para debugging
 const SIMULATED_CONFIG = {
     serviceUUID: '0000ffe0-0000-1000-8000-00805f9b34fb',
     txCharacteristicUUID: '0000ffe1-0000-1000-8000-00805f9b34fb',

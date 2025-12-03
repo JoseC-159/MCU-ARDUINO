@@ -1,4 +1,3 @@
-// components/Auth/ForgotPasswordModal.tsx - agrega al final
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({

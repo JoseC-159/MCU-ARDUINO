@@ -42,6 +42,7 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
         availableModules[0] || null
     );
 
+    // Asociar un vehículo registrado a un módulo arduino conectado
     const handleAssociate = () => {
         if (!selectedVehicleId || !selectedModule) {
             Alert.alert('Error', 'Por favor selecciona un vehículo y un módulo');
@@ -53,10 +54,10 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
         setSelectedModule(availableModules[0] || null);
     };
 
-    // 🔧 CORRECCIÓN: Filtrar vehículos sin módulo asociado
+    // Filtrar vehículos sin módulo asociado
     const vehiclesWithoutModule = vehicles.filter(vehicle => !vehicle.arduinoModule);
 
-    // 🔧 CORRECCIÓN: Crear keys únicas para los módulos
+    // Crear keys únicas para los módulos
     const getModuleKey = (moduleId: string, index: number) => {
         return `module-${moduleId}-${index}`;
     };
@@ -86,7 +87,7 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                                     <Text style={styles.sectionTitle}>Módulos Disponibles</Text>
                                     {availableModules.map((moduleId, index) => (
                                         <TouchableOpacity
-                                            key={getModuleKey(moduleId, index)} // ✅ KEY ÚNICA
+                                            key={getModuleKey(moduleId, index)}
                                             style={[
                                                 styles.moduleOption,
                                                 selectedModule === moduleId && styles.moduleOptionSelected
@@ -111,7 +112,7 @@ const AssociateModuleModal: React.FC<AssociateModuleModalProps> = ({
                                     ) : (
                                         vehiclesWithoutModule.map(vehicle => (
                                             <TouchableOpacity
-                                                key={vehicle.id} // ✅ Vehicle.id ya es único
+                                                key={vehicle.id}
                                                 style={[
                                                     styles.vehicleOption,
                                                     selectedVehicleId === vehicle.id && styles.vehicleOptionSelected

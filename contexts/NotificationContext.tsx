@@ -1,4 +1,3 @@
-// contexts/NotificationContext.tsx
 import React, { createContext, useContext, useState, ReactNode } from 'react';
 
 interface Notification {
@@ -31,6 +30,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
 
     const unreadCount = notifications.filter(n => !n.read).length;
 
+    // Añadir notificación de estado
     const addNotification = (notification: Omit<Notification, 'id' | 'timestamp' | 'read'>) => {
         const newNotification: Notification = {
             ...notification,
@@ -41,6 +41,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         setNotifications(prev => [newNotification, ...prev]);
     };
 
+    // Marcar notificación como leída
     const markAsRead = (id: string) => {
         setNotifications(prev =>
             prev.map(notification =>
@@ -49,18 +50,22 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
         );
     };
 
+    // Marcar todas las notificaciones como leídas
     const markAllAsRead = () => {
         setNotifications(prev => prev.map(notification => ({ ...notification, read: true })));
     };
 
+    // Limpiar todaslas notificaciones
     const clearAll = () => {
         setNotifications([]);
     };
 
+    // Abrir notificacion
     const openNotificationCenter = () => {
         setNotificationCenterVisible(true);
     };
 
+    // Cerrar notificación abierta
     const closeNotificationCenter = () => {
         setNotificationCenterVisible(false);
     };
@@ -82,6 +87,7 @@ export const NotificationProvider: React.FC<{ children: ReactNode }> = ({ childr
     );
 };
 
+// Provider de notificaciones para wrappear
 export const useNotificationContext = () => {
     const context = useContext(NotificationContext);
     if (!context) {

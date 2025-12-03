@@ -20,8 +20,10 @@ const DeviceManagementModal: React.FC<DeviceManagementModalProps> = ({
         connectionType,
         disconnect,
     } = useConnectionManager();
+
     const { setShowConfigModal, setSelectedDeviceForConfig } = useBluetoothContext();
 
+    // Desconectar dispositivo arduino
     const handleDisconnectPress = () => {
         Alert.alert(
             'Desconectar Dispositivo',
@@ -45,11 +47,13 @@ const DeviceManagementModal: React.FC<DeviceManagementModalProps> = ({
         );
     };
 
+    // Renombrar dispositivo arduino
     const handleRenameDevice = () => {
         // queda implementar lógica para renombrar dispositivo
         Alert.alert('Renombrar', 'Funcionalidad en desarrollo');
     };
 
+    // Revisar Información de dispositivo
     const handleDeviceInfo = () => {
         Alert.alert(
             'Información del Dispositivo',
@@ -57,28 +61,23 @@ const DeviceManagementModal: React.FC<DeviceManagementModalProps> = ({
         );
     };
 
+    // Gestionar configuración avanzada
     const handleAdvancedConfig = () => {
-        console.log('🎯 handleAdvancedConfig llamado');
-        console.log('📱 Dispositivo:', connectedDevice?.id);
-        console.log('🔧 Callback disponible:', !!onOpenAdvancedConfig);
 
-        onClose(); // Cerrar este modal primero
+        onClose();
 
-        // Usar el callback si está disponible, o el contexto directo
+        // Usar el callback
         if (onOpenAdvancedConfig) {
-            console.log('🔄 Usando callback onOpenAdvancedConfig');
             onOpenAdvancedConfig();
         } else {
-            // Fallback al contexto directo
-            console.log('🔄 Usando contexto directo');
             setSelectedDeviceForConfig(connectedDevice?.id || null);
             setTimeout(() => {
-                console.log('📋 Abriendo showConfigModal');
                 setShowConfigModal(true);
             }, 300);
         }
     };
 
+    // Modal de opciones desplegables de opcioens
     const managementOptions = [
         {
             icon: 'ℹ️',
@@ -100,7 +99,7 @@ const DeviceManagementModal: React.FC<DeviceManagementModalProps> = ({
         }] : []),
     ];
 
-    // Si no hay dispositivo conectado, no mostrar el modal
+    // Si no hay dispositivo conectado, no mostrar modal
     if (!connectedDevice) {
         return null;
     }

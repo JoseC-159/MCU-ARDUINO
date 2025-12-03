@@ -6,8 +6,7 @@ import {
     updateDoc,
     deleteDoc,
     query,
-    where,
-    DocumentReference
+    where
 } from 'firebase/firestore';
 import { db } from '@/config/firebase';
 
@@ -69,10 +68,10 @@ export const vehicleService = {
         })
 
         if (vehicles.length === 0) {
-            console.log('🔄 Intentando búsqueda con ownerId como string...');
             const qString = query(vehiclesRef, where('ownerId', '==', userId));
             const stringSnapshot = await getDocs(qString);
 
+            // Obtener datos del vehículo
             stringSnapshot.forEach((doc) => {
                 const data = doc.data();
                 vehicles.push({
@@ -86,10 +85,9 @@ export const vehicleService = {
                     maintenance: data.maintenance || []
                 });
             });
-            console.log(`📊 Vehículos encontrados (string): ${stringSnapshot.size}`);
         }
 
-        console.log('✅ Vehículos procesados:', vehicles.length);
+        console.log('✅ Vehículos procesados:');
         return vehicles;
     } catch (error) {
         console.error('❌ Error obteniendo vehículos:', error);
@@ -100,7 +98,6 @@ export const vehicleService = {
   // Crear nuevo vehículo
   createVehicle: async (vehicleData: CreateVehicleData, userId: string): Promise<Vehicle> => {
     try {
-      // Verificar si es el primer vehículo
         const userVehicles = await vehicleService.getUserVehicles(userId);
         const isDefault = userVehicles.length === 0;
 
@@ -166,7 +163,6 @@ export const vehicleService = {
   // Establecer vehículo por defecto
     setDefaultVehicle: async (vehicleId: string, userId: string): Promise<void> => {
         try {
-            // Primero, quitar default de todos los vehículos del usuario
             const userVehicles = await vehicleService.getUserVehicles(userId);
             const updatePromises = userVehicles.map(vehicle =>
                 vehicleService.updateVehicle(vehicle.id, { isDefault: false })
@@ -174,7 +170,6 @@ export const vehicleService = {
 
             await Promise.all(updatePromises);
 
-            // Luego, establecer el nuevo vehículo como default
             await vehicleService.updateVehicle(vehicleId, { isDefault: true });
         } catch (error) {
             console.error('Error estableciendo vehículo por defecto:', error);

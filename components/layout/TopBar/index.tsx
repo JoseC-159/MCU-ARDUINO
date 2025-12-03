@@ -27,10 +27,12 @@
                                            }) => {
         const [menuVisible, setMenuVisible] = useState(false);
 
+        // Abrir modal de menu
         const handleMenuPress = () => {
             setMenuVisible(true);
         };
 
+        // Cerrar modal de menu
         const handleMenuClose = () => {
             setMenuVisible(false);
         };

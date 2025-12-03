@@ -5,7 +5,6 @@ import {
     TextInput,
     TouchableOpacity,
     KeyboardAvoidingView,
-    Platform,
     ScrollView,
     ActivityIndicator,
 } from 'react-native';
@@ -60,6 +59,7 @@ const Login: React.FC = () => {
         return !newErrors.email && !newErrors.password;
     };
 
+    // Gestión del login
     const handleLogin = async () => {
         if (!validateForm()) return;
         try {
@@ -71,6 +71,7 @@ const Login: React.FC = () => {
         }
     };
 
+    // Ingreso de los datos.
     const handleInputChange = (field: keyof typeof formData, value: string) => {
         setFormData(prev => ({
             ...prev,

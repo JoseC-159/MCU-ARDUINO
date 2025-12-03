@@ -22,8 +22,8 @@ const useAuth = () => {
     const [user, setUser] = useState<User | null>(null);
     const [isLoading, setIsLoading] = useState(true);
 
+    // Simular verificación de autenticación
     useEffect(() => {
-        // Simular verificación de autenticación
         const unsubscribe = onAuthStateChanged(auth, (user) => {
             setUser(user);
             setIsLoading(false);
@@ -35,6 +35,7 @@ const useAuth = () => {
     return {user, isLoading};
 };
 
+// Gestionar pestañas de TabNavigator
 const TabNavigator = () => {
     return (
             <Tab.Navigator
@@ -52,6 +53,7 @@ const TabNavigator = () => {
     );
 };
 
+// Gestionar pestañas de AuthNavigator
 const AuthNavigator = () => {
     return (
         <Stack.Navigator
@@ -68,6 +70,7 @@ const AuthNavigator = () => {
     );
 };
 
+// Pestaña de carga
 const LoadingScreen = () => (
     <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
         <ActivityIndicator size="large" color="#3498db" />

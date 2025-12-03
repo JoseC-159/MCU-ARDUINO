@@ -30,26 +30,32 @@ const RootLayout: React.FC<RootLayoutProps> = ({
         clearAll
     } = useNotificationContext();
 
+    // Abrir modal de notificaciones
     const handleNotificationsPress = () => {
         setNotificationCenterVisible(true);
     };
 
+    // cerrar modal de notificaciones
     const handleNotificationClose = () => {
         setNotificationCenterVisible(false);
     };
 
+    // Ingresar a perfil
     const handleProfilePress = () => {
         navigation.navigate('Profile' as never);
     };
 
+    // Ingresar a acerca de
     const handleAboutPress = () => {
         navigation.navigate('About' as never);
     };
 
+    // Ingresar a Ayuda
     const handleHelpPress = () => {
         navigation.navigate('Help' as never);
     };
 
+    // Cerrar sesión
     const handleLogoutPress = async () => {
         try {
             await logout();

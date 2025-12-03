@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native';
 
 export const styles = StyleSheet.create({
-    // Los mismos estilos que Terms
+    //Estos son los mismos estilos que hay en 'Terms'.
     container: {
         flex: 1,
         backgroundColor: '#fff',

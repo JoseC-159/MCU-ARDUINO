@@ -24,6 +24,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
     const [emailSent, setEmailSent] = useState(false);
     const { resetPassword, loading } = useAuth();
 
+    // Restablecer contraseña
     const handleResetPassword = async () => {
         if (!email.trim()) {
             Alert.alert('Error', 'Por favor ingresa tu email');
@@ -42,6 +43,7 @@ const ForgotPasswordModal: React.FC<ForgotPasswordModalProps> = ({
         }
     };
 
+    // Cerrar modal de envío de código al email.
     const handleClose = () => {
         setEmail('');
         setEmailSent(false);

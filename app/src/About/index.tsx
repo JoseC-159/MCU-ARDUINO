@@ -18,7 +18,7 @@ const AboutScreen: React.FC = () => {
                     style={styles.logo}
                 />
                 <Text style={styles.title}>MCU - Mobile Control Unit</Text>
-                <Text style={styles.version}>Versión 0.5.0</Text>
+                <Text style={styles.version}>Versión 1.0.1</Text>
             </View>
 
             <View style={styles.section}>
