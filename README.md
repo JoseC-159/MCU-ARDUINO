@@ -108,3 +108,26 @@ MCU-ARDUINO/
 - Plataforma objetivo: Android e iOS
 - Backend: Actualmente usando datos mock, integración con Firebase en progreso
 - Arduino: Compatible con módulos Bluetooth BLE y WiFi
+
+
+## 📜 Licencia
+
+Este proyecto está licenciado bajo **GNU General Public License v2.0**.
+
+### ✅ Puedes:
+- Usar el código para proyectos personales/educativos
+- Modificar y distribuir el código
+- Contribuir al proyecto
+
+### ⚠️ Con las condiciones:
+- Debes mantener esta licencia en derivados
+- Debes publicar el código fuente de cualquier modificación
+- Debes atribuir al autor original
+
+### 🚫 No puedes:
+- Usar este código en proyectos comerciales sin permiso explícito
+- Eliminar la atribución al autor
+- Vender el código sin modificaciones sustanciales
+
+### 💼 Para uso comercial:
+Contacta al autor para discutir licencia comercial.

@@ -2,6 +2,11 @@
   "name": "mcu-arduino",
   "main": "expo-router/entry",
   "version": "1.0.1",
+  "license": "GPL-2.0-or-later.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JoseC-159/MCU-ARDUINO"
+  },
   "scripts": {
     "start": "expo start",
     "reset-project": "node ./scripts/reset-project.js",

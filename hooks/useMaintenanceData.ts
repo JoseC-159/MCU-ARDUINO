@@ -1,3 +1,14 @@
+/**
+ * @copyright (c) 2024 JoseC-159
+ * @license GNU General Public License v2.0
+ *
+ * Este código es parte del proyecto MCU-ARDUINO.
+ * Para uso comercial, contactar al autor.
+ *
+ * Código fuente disponible bajo GPL v2:
+ * https://github.com/JoseC-159/MCU-ARDUINO
+ */
+
 import { useState, useEffect, useCallback } from 'react';
 import { functions } from '@/config/firebase';
 import { httpsCallable } from 'firebase/functions';
